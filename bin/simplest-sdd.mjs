@@ -3,13 +3,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderPrompt } from "../prompts/render.mjs";
+import { assembleContract, renderPrompt } from "../prompts/render.mjs";
+import { checkGraph } from "./check-graph.mjs";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = readJson(path.join(packageRoot, "package.json"));
 const versions = readJson(path.join(packageRoot, "schema", "versions.json"));
 
-const commands = new Set(["init", "update", "remove"]);
+const commands = new Set(["init", "update", "remove", "check"]);
 const retiredReportPaths = [
   "specs/**/execution.json", "data/executions.jsonl", "templates/execution-template.json",
   "schema/execution.schema.json", "examples/execution-record.json", "lib/execution-data.mjs", "lib/codex-usage.mjs"
@@ -41,9 +42,24 @@ function main() {
   }
 
   const cwd = path.resolve(parsed.cwd || process.cwd());
+  if (parsed.command === "check") {
+    try {
+      const { errors, records, topics, workflows } = checkGraph(cwd);
+      if (errors.length) fail(errors.join("\n"));
+      const counts = [[records, "record"], [topics, "topic map"], [workflows, "workflow"]]
+        .map(([count, label]) => `${count} ${label}${count === 1 ? "" : "s"}`);
+      print(`Decision graph OK: ${counts.join(", ")}.`);
+    } catch (error) {
+      fail(`Could not check the decision graph: ${error.message}`);
+    }
+    return;
+  }
 
   const template = readText(path.join(packageRoot, "prompts", `${parsed.command}.md`));
-  const contract = parsed.command === "remove" ? "" : readText(path.join(packageRoot, "prompts", "contract.md"));
+  const contract = parsed.command === "remove" ? "" : assembleContract(
+    readText(path.join(packageRoot, "prompts", "contract.md")),
+    file => readText(path.join(packageRoot, "prompts", "spec-library", file))
+  );
   const values = {
     packageVersion: packageJson.version,
     schemaVersion: versions.currentSchemaVersion
@@ -110,38 +126,54 @@ function parseArgs(args) {
 function detectState(cwd, command) {
   const canonical = ".agents/skills/spec-library";
   const claudeSkill = ".claude/skills/spec-library";
-  const claudeOnly = !safeLstat(path.join(cwd, canonical)) && safeLstat(path.join(cwd, claudeSkill))?.isDirectory();
-  const source = claudeOnly ? claudeSkill : canonical;
+  const physicalClaude = safeLstat(path.join(cwd, claudeSkill))?.isDirectory();
+  const sources = [];
+  if (!physicalClaude || safeLstat(path.join(cwd, canonical))) sources.push(canonical);
+  if (physicalClaude) sources.push(claudeSkill);
+  const libraries = sources.map(source => inspectLibrary(cwd, source));
+  const markers = libraries.map(library => library.skillVersion);
+  const newer = markers.find(marker => marker && marker !== "unversioned" &&
+    compareVersions(marker, versions.currentSchemaVersion) > 0);
+  // A newer physical copy blocks migration. Otherwise include the baseline needed by the oldest.
+  const oldest = markers.every(marker => marker && marker !== "unversioned") ? markers.sort(compareVersions)[0] : null;
+  return {
+    cwd,
+    agents: describePath(path.join(cwd, "AGENTS.md")),
+    claude: describeClaude(path.join(cwd, "CLAUDE.md")),
+    claudeSkill: describePath(path.join(cwd, claudeSkill)),
+    libraries,
+    skillVersion: newer ?? oldest,
+    hasRetiredReports: command === "update" && (
+      libraries.some(library => library.hasReportingInstructions) ||
+      [...sources, ".agents/archive/simplest-sdd"].some(relative => containsRetiredReport(path.join(cwd, relative)))
+    )
+  };
+}
+
+function inspectLibrary(cwd, source) {
   const library = path.join(cwd, source);
   const skillText = safeRead(path.join(library, "SKILL.md"));
   const skillVersion = skillText
     ? skillText.match(/simplest-sdd-schema-version:\s*([0-9]+\.[0-9]+\.[0-9]+)/)?.[1] || "unversioned"
     : null;
   return {
-    cwd,
-    agents: describePath(path.join(cwd, "AGENTS.md")),
-    claude: describeClaude(path.join(cwd, "CLAUDE.md")),
     source,
-    hasRetiredReports: command === "update" && (
-      /codex-usage|simplest-sdd(?:@[\w.-]+)? analytics|humanEvaluations|executions?\.jsonl?\b/i.test(skillText ?? "") ||
-      [canonical, claudeSkill, ".agents/archive/simplest-sdd"].some(relative => containsRetiredReport(path.join(cwd, relative)))
-    ),
-    skill: skillText ? `found (${skillVersion})` : describePath(path.join(library, "SKILL.md")),
     skillVersion,
-    claudeSkill: describePath(path.join(cwd, claudeSkill)),
-    library: {
-      decisions: describePath(path.join(library, "DECISIONS.md")),
-      legacy: {
-        map: describePath(path.join(library, "index.html")),
-        decisionDocuments: countDecisionDocuments(path.join(library, "decisions")),
-        ...countFeatureDocuments(path.join(library, "specs")),
-        indexes: existing(library, ["specs/index.html", "specs/INDEX.md", "decisions/index.html", "decisions/INDEX.md"]),
-        references: existing(library, [
-          "references/decisions.md", "references/testing.md",
-          "references/discovery.md", "references/authoring.md", "references/execution.md"
-        ]),
-        templates: describePath(path.join(library, "templates"))
-      }
+    skill: skillText ? `found (${skillVersion})` : describePath(path.join(library, "SKILL.md")),
+    hasReportingInstructions: /codex-usage|simplest-sdd(?:@[\w.-]+)? analytics|humanEvaluations|executions?\.jsonl?\b/i.test(skillText ?? ""),
+    decisions: describePath(path.join(library, "DECISIONS.md")),
+    records: countDocuments(path.join(library, "records"), /\.md$/i),
+    topics: countDocuments(path.join(library, "topics"), /\.md$/i),
+    legacy: {
+      map: describePath(path.join(library, "index.html")),
+      decisionDocuments: countDocuments(path.join(library, "decisions"), /^(?!index\.(?:html|md)$).*\.(?:html|md)$/i),
+      ...countFeatureDocuments(path.join(library, "specs")),
+      indexes: existing(library, ["specs/index.html", "specs/INDEX.md", "decisions/index.html", "decisions/INDEX.md"]),
+      references: existing(library, [
+        "references/decisions.md", "references/testing.md",
+        "references/discovery.md", "references/authoring.md", "references/execution.md"
+      ]),
+      templates: describePath(path.join(library, "templates"))
     }
   };
 }
@@ -188,7 +220,6 @@ function describePath(filePath) {
 }
 
 function formatDetectedState(state) {
-  const { legacy } = state.library;
   const lines = [
     "## Detected Local State",
     "",
@@ -197,16 +228,24 @@ function formatDetectedState(state) {
     `- Working directory: \`${state.cwd}\``,
     `- \`AGENTS.md\`: ${state.agents}`,
     `- \`CLAUDE.md\`: ${state.claude}`,
-    `- \`${state.source}/SKILL.md\`: ${state.skill}`,
-    `- \`.claude/skills/spec-library\`: ${state.claudeSkill}`,
-    `- decision file \`DECISIONS.md\`: ${state.library.decisions}`,
-    `- legacy decision map (\`index.html\`): ${legacy.map}`,
-    `- legacy documents in \`decisions/\`: ${legacy.decisionDocuments}`,
-    `- legacy feature documents in \`specs/\`: ${legacy.business} business, ${legacy.technical} technical, ${legacy.plan} plan`,
-    `- legacy indexes: ${listOrNone(legacy.indexes)}`,
-    `- legacy references: ${listOrNone(legacy.references)}`,
-    `- legacy templates: ${legacy.templates}`
+    `- \`.claude/skills/spec-library\`: ${state.claudeSkill}`
   ];
+  for (const library of state.libraries) {
+    const { legacy } = library;
+    lines.push(
+      "",
+      `- \`${library.source}/SKILL.md\`: ${library.skill}`,
+      `- decision file \`DECISIONS.md\`: ${library.decisions}`,
+      `- decision records in \`records/\`: ${library.records}`,
+      `- topic maps in \`topics/\`: ${library.topics}`,
+      `- legacy decision map (\`index.html\`): ${legacy.map}`,
+      `- legacy documents in \`decisions/\`: ${legacy.decisionDocuments}`,
+      `- legacy feature documents in \`specs/\`: ${legacy.business} business, ${legacy.technical} technical, ${legacy.plan} plan`,
+      `- legacy indexes: ${listOrNone(legacy.indexes)}`,
+      `- legacy references: ${listOrNone(legacy.references)}`,
+      `- legacy templates: ${legacy.templates}`
+    );
+  }
   if (state.hasRetiredReports) {
     lines.push(
       "",
@@ -233,10 +272,10 @@ function listOrNone(items) {
   return items.length ? items.map((item) => `\`${item}\``).join(", ") : "none";
 }
 
-function countDecisionDocuments(directory) {
+function countDocuments(directory, pattern) {
   let count = 0;
   for (const name of fileNamesUnder(directory)) {
-    if (/\.(html|md)$/i.test(name) && !/^index\.(html|md)$/i.test(name)) count += 1;
+    if (pattern.test(name)) count += 1;
   }
   return count;
 }
@@ -334,11 +373,13 @@ Usage:
   npx simplest-sdd@latest init [--cwd <path>]
   npx simplest-sdd@latest update [--cwd <path>]
   npx simplest-sdd@latest remove [--cwd <path>]
+  npx simplest-sdd@latest check [--cwd <path>]
 
 Commands:
   init     Print agent instructions for installing the simplest-sdd decision library.
   update   Print agent instructions for migrating an existing simplest-sdd setup.
   remove   Print agent instructions for conservatively removing simplest-sdd configuration.
+  check    Validate decision links, IDs and reachability in the installed graph.
 
 Options:
   --cwd <path>   Inspect a project directory before printing instructions. Defaults to the current directory.

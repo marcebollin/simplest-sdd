@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { assembleContract, skillFiles } from "../prompts/render.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cli = path.join(root, "bin", "simplest-sdd.mjs");
@@ -14,7 +15,7 @@ const versions = JSON.parse(fs.readFileSync(path.join(root, "schema", "versions.
 test("prints help and the package version", () => {
   const output = run(["--help"]);
 
-  for (const command of ["init", "update", "remove"]) {
+  for (const command of ["init", "update", "remove", "check"]) {
     assert.ok(output.includes(`npx simplest-sdd@latest ${command}`));
   }
   assert.match(output, /does not edit project files directly/);
@@ -88,17 +89,44 @@ test("fresh installs and existing libraries receive the audience brief before an
   }
 });
 
-test("the installed skill routes ordinary conversation to one decision file and its local practice", () => {
+test("consumer installation and migration reach optional Outtrue setup", (t) => {
+  for (const [command, version] of [["init"], ["update", "0.23.0"], ["update", versions.currentSchemaVersion]]) {
+    const output = run([command, "--cwd", project(t, version)]);
+    const start = output.indexOf("## Rules");
+    const stop = output.indexOf(command === "update" ? "validate and stop" : "## The Workflow Contract", start);
+    assert.ok(stop > start);
+    assert.match(output.slice(start, stop), /Design Lint Adoption/i,
+      "the setup flow must reach the choice before it can declare a compliant installation");
+
+    // Read the installer policy itself, separate from the lint template provided for later use.
+    const policy = output.split("\n### Design Lint Adoption\n")[1]?.split(/\n#{2,3} /)[0];
+    assert.ok(policy, "missing consumer adoption policy");
+    assert.match(policy, /workflows\/design-lint\.md/);
+    assert.match(policy, /Project practice/i);
+    assert.match(policy, /React.*Tailwind v4/i);
+    assert.match(policy, /offer[^\n]*Outtrue/i);
+    assert.match(policy, /saved opt-out/i);
+    assert.match(policy, /unattended|unanswered|no answer/i);
+    assert.match(policy, /existing lint|established Outtrue/i);
+  }
+});
+
+test("the resolver loads the implementation and recording procedures separately", () => {
   const contract = renderedContract();
   const skill = contract.match(/```markdown\n(---\n[\s\S]*?)\n```/)[1];
+  const recording = contract.split("### `workflows/record.md`")[1].split("\n```\n")[0];
 
   assert.match(skill, /^---\nname: spec-library\ndescription: [^\n]*conversation[^\n]*\n---/);
   assert.ok(skill.includes(`<!-- simplest-sdd-schema-version: ${versions.currentSchemaVersion} -->`));
   assert.match(skill, /DECISIONS\.md/);
   assert.match(skill, /^## Project practice$/m);
-  assert.doesNotMatch(skill, /index\.html|decisions\/<area>|references\/(decisions|testing)\.md/);
+  assert.match(skill, /\]\(workflows\/business\.md\)/);
+  assert.match(skill, /\]\(workflows\/design\.md\)/);
+  assert.match(skill, /\]\(workflows\/change\.md\)/);
+  assert.match(skill, /\]\(workflows\/record\.md\)/);
+  assert.doesNotMatch(skill, /npx simplest-sdd|superseded/);
   for (const status of ["proposed", "approved", "active", "superseded", "retired"]) {
-    assert.ok(skill.includes(`\`${status}\``), status);
+    assert.ok(recording.includes(`\`${status}\``), status);
   }
 });
 
@@ -362,14 +390,17 @@ test("published instructions and release notes omit the retired reporting workfl
 
 function rendered(command) {
   return fs.readFileSync(path.join(root, "prompts", `${command}.md`), "utf8")
-    .replace("{{contract}}", () => fs.readFileSync(path.join(root, "prompts", "contract.md"), "utf8").trimEnd())
+    .replace("{{contract}}", () => renderedContract())
     .replaceAll("{{schemaVersion}}", versions.currentSchemaVersion)
     .replaceAll("{{packageVersion}}", packageJson.version);
 }
 
 function renderedContract() {
-  return fs.readFileSync(path.join(root, "prompts", "contract.md"), "utf8").trimEnd()
-    .replaceAll("{{schemaVersion}}", versions.currentSchemaVersion);
+  return assembleContract(
+    fs.readFileSync(path.join(root, "prompts", "contract.md"), "utf8"),
+    file => fs.readFileSync(path.join(root, "prompts", "spec-library", file), "utf8")
+  ).trimEnd().replaceAll("{{schemaVersion}}", versions.currentSchemaVersion)
+    .replaceAll("{{packageVersion}}", packageJson.version);
 }
 
 function writeFiles(directory, files) {
@@ -413,3 +444,184 @@ function run(args) {
 function invoke(args) {
   return spawnSync(process.execPath, [cli, ...args], { cwd: root, encoding: "utf8" });
 }
+
+const skillHome = ".agents/skills/spec-library";
+
+// Materialize the templates that an agent actually receives from the local CLI.
+function installGraph(t, command = "init") {
+  const cwd = project(t, command === "update" ? "0.21.0" : undefined);
+  const prompt = run([command, "--cwd", cwd]);
+  const guide = prompt.match(/```markdown\n(## Product decisions and reuse[\s\S]*?)\n```/)[1];
+  const files = [...prompt.matchAll(/^### `(SKILL\.md|workflows\/[\w-]+\.md)`\n\n```markdown\n([\s\S]*?)\n```$/gm)]
+    .map(([, file, body]) => [file, body + "\n"]);
+  assert.deepEqual(new Set(files.map(([file]) => file)), new Set(skillFiles));
+  writeFiles(cwd, [["AGENTS.md", guide + "\n"]]);
+  writeFiles(path.join(cwd, skillHome), files);
+  return cwd;
+}
+
+function addReadingListGraph(cwd) {
+  const library = path.join(cwd, skillHome);
+  const skill = path.join(library, "SKILL.md");
+  fs.writeFileSync(skill, fs.readFileSync(skill, "utf8").replace("`DECISIONS.md`", "[decision index](DECISIONS.md)"));
+  fs.copyFileSync(path.join(root, "examples/DECISIONS.md"), path.join(library, "DECISIONS.md"));
+  fs.cpSync(path.join(root, "examples/records"), path.join(library, "records"), { recursive: true });
+  return library;
+}
+
+test("both decision domains and consumer lint setup reach the rule handoff", t => {
+  const library = path.join(installGraph(t), skillHome, "workflows");
+  const workflow = name => fs.readFileSync(path.join(library, name + ".md"), "utf8");
+  // The two domain routes share these action procedures.
+  for (const action of ["change", "record"]) {
+    assert.match(workflow(action), /\]\(enforce\.md(?:#[^)]+)?\)/, action);
+  }
+  const enforcement = workflow("enforce");
+  assert.match(enforcement, /business/i);
+  assert.match(enforcement, /design/i);
+  const handoff = enforcement.split(/^## Session handoff\s*$/im)[1];
+  assert.ok(handoff, "expected a shared session handoff for newly added rules");
+  assert.match(workflow("design-lint"), /\]\(enforce\.md#session-handoff\)/);
+  assert.match(handoff, /visual example for (?:each|every) rule/i);
+  assert.match(handoff, /preset[^.\n]*zero violations/i);
+  assert.match(handoff, /Triggers.*Passes/i);
+  assert.match(handoff, /no rules were added[^.\n]*skip/i);
+});
+
+test("check follows the CLI's shipped routes on fresh install and on update", t => {
+  const workflows = skillFiles.filter(file => file.startsWith("workflows/")).length;
+  for (const command of ["init", "update"]) {
+    const cwd = installGraph(t, command);
+    const empty = snapshot(cwd);
+    assert.ok(run(["check", "--cwd", cwd]).includes(`0 records, 0 topic maps, ${workflows} workflows`));
+    assert.deepEqual(snapshot(cwd), empty);
+    const library = addReadingListGraph(cwd);
+    assert.ok(run(["check", "--cwd", cwd]).includes(`2 records, 0 topic maps, ${workflows} workflows`));
+
+    // The business record is routed directly and the design record through a map.
+    writeFiles(library, [
+      ["topics/lists.md", "# Lists\n\nWhen changing card interaction, read [DES-001](../records/DES-001.md).\n"],
+      ["DECISIONS.md", "# Decision index\n\n## Business\n\nFor time estimates see [LST-001](records/LST-001.md).\n\n## Design\n\nWhen changing a card, use [Lists](topics/lists.md#lists).\n"]
+    ]);
+    assert.ok(run(["check", "--cwd", cwd]).includes(`2 records, 1 topic map, ${workflows} workflows`));
+    const before = snapshot(cwd);
+    const inventory = run(["update", "--cwd", cwd]);
+    assert.match(inventory, /decision records in `records\/`: 2/);
+    assert.match(inventory, /topic maps in `topics\/`: 1/);
+    assert.deepEqual(snapshot(cwd), before);
+  }
+});
+
+test("a populated index needs both domain headings, even when only one has decisions", t => {
+  const cwd = installGraph(t);
+  const library = addReadingListGraph(cwd);
+  const index = path.join(library, "DECISIONS.md");
+  const records = "[LST-001](records/LST-001.md) and [DES-001](records/DES-001.md)";
+  for (const [present, missing] of [["Business", "Design"], ["Design", "Business"]]) {
+    const contents = `# Index\n\n## ${present}\n\n### Lists\n\n${records}\n\n\`\`\`markdown\n## ${missing}\n\`\`\`\n<!--\n## ${missing}\n-->\n`;
+    fs.writeFileSync(index, contents);
+    const result = invoke(["check", "--cwd", cwd]);
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes(`missing the ## ${missing} section`));
+    fs.appendFileSync(index, `\n## ${missing}\n`);
+    assert.match(run(["check", "--cwd", cwd]), /Decision graph OK/);
+  }
+});
+
+test("a link outside the Business and Design sections cannot establish a route", t => {
+  const cwd = installGraph(t);
+  const library = addReadingListGraph(cwd);
+  writeFiles(library, [
+    ["topics/lists.md", "# Cards\n\n[DES-001](../records/DES-001.md)\n"],
+    ["DECISIONS.md", "# Index\n\n[Cards](topics/lists.md)\n\n## Business\n\n## Design\n\n## Notes\n\n[LST-001](records/LST-001.md)\n"]
+  ]);
+  const result = invoke(["check", "--cwd", cwd]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Unreachable topic: .*topics\/lists\.md/);
+  for (const id of ["LST-001", "DES-001"]) {
+    assert.ok(result.stderr.includes(`Unindexed record: ${skillHome}/records/${id}.md`));
+  }
+});
+
+test("each domain procedure is directly reachable from the installed resolver", t => {
+  const cwd = installGraph(t);
+  const library = path.join(cwd, skillHome);
+  const skill = path.join(library, "SKILL.md");
+  fs.writeFileSync(skill, fs.readFileSync(skill, "utf8").replaceAll("](workflows/design.md)", "](workflows/business.md)"));
+  fs.appendFileSync(path.join(library, "workflows/business.md"), "\nConsult [Design](design.md).\n");
+  const result = invoke(["check", "--cwd", cwd]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /SKILL\.md must route directly to workflows\/design\.md/);
+});
+
+test("check reports broken links, duplicate IDs, invalid records, orphans and call cycles", t => {
+  const cwd = installGraph(t);
+  const library = addReadingListGraph(cwd);
+  writeFiles(library, [
+    ["workflows/unused.md", "# Orphan procedure\n"],
+    ["topics/unused.md", "# Unindexed topic\n"],
+    ["records/bad-copy.md", "# DES-001\n\n**approved** · Pending extension.\n"],
+    ["records/no-status.md", "# PEN-003\n\nPending.\n"]
+  ]);
+  fs.appendFileSync(path.join(library, "records/DES-001.md"), "\nSee [gone](no-file.md) and [earlier scope](LST-001.md#no-such-scope).\n");
+  fs.appendFileSync(path.join(library, "workflows/record.md"), "\nRun [change](change.md).\n");
+  const before = snapshot(cwd);
+  const result = invoke(["check", "--cwd", cwd]);
+  assert.equal(result.status, 1);
+  for (const diagnostic of ["broken link no-file.md", "broken link LST-001.md#no-such-scope",
+    "Duplicate ID DES-001", "no-status.md needs an ID heading", "Unindexed record", "Unreachable topic",
+    "Workflow call cycle", "Unreachable workflow"]) assert.ok(result.stderr.includes(diagnostic), diagnostic);
+  assert.deepEqual(snapshot(cwd), before);
+});
+
+test("incomplete migrations cannot pass the graph check at a current marker", t => {
+  const cwd = installGraph(t);
+  const library = addReadingListGraph(cwd);
+  fs.appendFileSync(path.join(library, "DECISIONS.md"), "\n### EXP-014\n\n**approved** · Preserve column order.\n");
+  assert.match(invoke(["check", "--cwd", cwd]).stderr, /flat decision bodies/);
+  fs.unlinkSync(path.join(library, "DECISIONS.md"));
+  assert.match(invoke(["check", "--cwd", cwd]).stderr, /Missing decision index/);
+  fs.unlinkSync(path.join(library, "workflows/record.md"));
+  assert.match(invoke(["check", "--cwd", cwd]).stderr, /Missing required skill file: workflows\/record.md/);
+  fs.writeFileSync(path.join(cwd, "AGENTS.md"), "# Project\n");
+  assert.match(invoke(["check", "--cwd", cwd]).stderr, /AGENTS.md must route/);
+});
+
+test("checks migrated bookmarks and rebased evidence, allowing contextual links back to a procedure section", t => {
+  const cwd = installGraph(t);
+  const library = addReadingListGraph(cwd);
+  writeFiles(library, [["notes/reader feedback.md", "# Usability\n\n## Click targets\n"]]);
+  fs.appendFileSync(path.join(library, "records/DES-001.md"), [
+    "",
+    "See the [usability note](<../notes/reader feedback.md#click-targets>).",
+    "The [old bookmark](../DECISIONS.md#des-001) still locates the card decision.",
+    "Example syntax: `[unwritten](no-such-file.md)`.",
+    ""
+  ].join("\n"));
+  fs.appendFileSync(path.join(library, "workflows/change.md"), "\nConsult [local tests](../SKILL.md#project-practice) for the check command.\n");
+  assert.match(run(["check", "--cwd", cwd]), /Decision graph OK/);
+  fs.writeFileSync(path.join(library, "notes/reader feedback.md"), "# Usability\n");
+  const result = invoke(["check", "--cwd", cwd]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /reader feedback\.md#click-targets/);
+});
+
+test("migration inventories both physical copies and protects a newer marker in either one", t => {
+  const cwd = project(t, versions.currentSchemaVersion);
+  const claude = path.join(cwd, ".claude/skills/spec-library");
+  const entrypoint = version => `---\nname: spec-library\ndescription: Rules\n---\n<!-- simplest-sdd-schema-version: ${version} -->\n`;
+  writeFiles(claude, [
+    ["SKILL.md", entrypoint("0.21.0")],
+    ["DECISIONS.md", "# Sales\n\n### EXP-014\n\n**approved** · Keep column order.\n"]
+  ]);
+  const old = run(["update", "--cwd", cwd]);
+  assert.ok(old.includes(`.agents/skills/spec-library/SKILL.md\`: found (${versions.currentSchemaVersion})`));
+  assert.match(old, /\.claude\/skills\/spec-library\/SKILL\.md`: found \(0\.21\.0\)\n- decision file `DECISIONS\.md`: file/);
+  assert.deepEqual(migrationVersions(old), [versions.currentSchemaVersion]);
+  fs.writeFileSync(path.join(claude, "SKILL.md"), entrypoint("99.0.0"));
+  const before = snapshot(cwd);
+  const newer = run(["update", "--cwd", cwd]);
+  assert.deepEqual(migrationVersions(newer), []);
+  assert.match(newer, /Do not downgrade it/);
+  assert.deepEqual(snapshot(cwd), before);
+});

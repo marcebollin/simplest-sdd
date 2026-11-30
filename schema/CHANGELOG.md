@@ -2,6 +2,24 @@
 
 This changelog tracks the installed simplest-sdd schema. Workflow releases advance the schema version; CLI-only releases may leave it unchanged.
 
+## 0.24.0 - 2026-11-30
+
+- Init and update discover design linting in the consuming project alongside TDD. They offer Outtrue where appropriate, perform accepted setup and reuse the saved choice and local command across sessions.
+- Business, Design and mixed decisions share an enforcement procedure. The handoff illustrates each newly authored or enabled lint rule, including additions from presets with zero findings.
+- Existing domain records and links survive the upgrade. The consumer retains its design checks and configuration on deactivation.
+
+## 0.23.0 - 2026-11-30
+
+- The main skill selects Business, Design, or both. Each domain returns constraints to the shared implementation or recording workflow.
+- A populated decision index has separate Business and Design sections. A shared agreement has one record and can have a route from both sections. Existing graphs retain record paths, IDs, history and bookmarks.
+- The Design workflow captures confirmed agreements from a session and ties them to a design-system asset and suitable verification. Compatible projects can use the Outtrue recommended preset when setting up linting. Other decisions can use component tests, existing checks or a documented visual review.
+
+## 0.22.0 - 2026-11-30
+
+- A request enters through the existing spec-library skill. Lookup uses a short decision index, optional topic maps and one Markdown file per stable ID. Implementation and recording each load their own procedure.
+- Update splits the 0.20–0.21 flat file directly into linked records, preserves historical ID and area anchors, and rewrites incoming and outgoing links. Earlier libraries and partially migrated installations use the same baseline.
+- The read-only `check` command verifies installed workflow routes, local graph links, unique decision IDs and index coverage. Unresolved conversions retain their previous marker and originals. Removal preserves the graph.
+
 ## 0.21.0 - 2026-11-26
 
 - Fresh installs give the agent a short communication brief in `AGENTS.md` or link to the project's existing guidance. The brief distinguishes product users from the person receiving a reply and uses the reader's known preferences for vocabulary, tone and detail.

@@ -23,7 +23,7 @@ type Annotation = {
 
 const contractAnnotations: Record<string, Annotation> = {
   "The Workflow Contract": {
-    explanation: "Installation and migration share one contract. It defines the local skill and the Markdown file where product decisions live.",
+    explanation: "Installation and migration share one contract. It defines the local skill and the linked Business and Design sections of the decision index.",
     tone: "indigo",
     reference: {
       label: "OpenAI: Rethinking skills and prompts for GPT-6 Astra",
@@ -42,7 +42,7 @@ const contractAnnotations: Record<string, Annotation> = {
     reference: skillSources.theoLakebed
   },
   "Library Layout": {
-    explanation: "An empty project needs only the skill and agent configuration. The first lasting decision creates DECISIONS.md. New areas are headings in that file.",
+    explanation: "The skill loads the procedure for the request. The first lasting decision creates an index with Business and Design sections and one record. Topic maps can group routes as the library grows.",
     tone: "teal"
   },
   "`SKILL.md`": {
@@ -50,8 +50,36 @@ const contractAnnotations: Record<string, Annotation> = {
     tone: "violet",
     reference: skillSources.grillWithDocs
   },
+  "`workflows/business.md`": {
+    explanation: "Open the Business section for promises to users, eligibility and exceptions. A project lint or behavioral test can check the rule, including a check shared with a Design record.",
+    tone: "indigo"
+  },
+  "`workflows/design.md`": {
+    explanation: "Open the Design section for shared components, tokens and interaction patterns. The record links the choice to the lint rule, test or review that verifies it.",
+    tone: "teal"
+  },
+  "`workflows/design-lint.md`": {
+    explanation: "When a compatible project opts in during installation, update or later in conversation, this procedure configures Outtrue and reports findings grouped by rule.",
+    tone: "green"
+  },
+  "`workflows/enforce.md`": {
+    explanation: "Turn a repeatable Business or Design decision into an executable check. The handoff illustrates each newly enabled or authored lint rule with a passing and a violating case.",
+    tone: "teal"
+  },
+  "`workflows/change.md`": {
+    explanation: "An implementation request checks the affected callers and verifies the change. A lasting change to a rule also opens the recording procedure.",
+    tone: "blue"
+  },
+  "`workflows/record.md`": {
+    explanation: "An agreement updates the record for its ID. The agent keeps approved and shipped scope distinct, updates the index and checks the graph.",
+    tone: "green"
+  },
+  "Design Lint Adoption": {
+    explanation: "The agent checks which UI and lint tools the consuming project uses, then reuses its policy or offers Outtrue. An opt-in triggers setup and a run. Project practice keeps the choice for later sessions.",
+    tone: "green"
+  },
   "Project Practice": {
-    explanation: "This section belongs to the project. The agent puts testing commands and lasting workflow corrections here, or links an existing policy. An update preserves these refinements.",
+    explanation: "This section belongs to the project. The agent keeps testing commands, the design-lint choice and recurring corrections here, or links their existing project policy. Future sessions reuse that guidance.",
     tone: "yellow"
   },
   "Claude Compatibility": {
@@ -67,7 +95,7 @@ const initAnnotations: Record<string, Annotation> = {
     tone: "slate"
   },
   "Rules": {
-    explanation: "Installation preserves project guidance, records confirmed business decisions and leaves feature work for a separate request.",
+    explanation: "Installation preserves project guidance, records confirmed business and design decisions while preserving the scope of the install request.",
     tone: "rose"
   },
   "Inspect The Project And Its Testing Discipline": {
@@ -104,15 +132,19 @@ const updateAnnotations: Record<string, Annotation> = {
     tone: "blue"
   },
   "Replace The Workflow Instructions": {
-    explanation: "Carries forward local practice and TDD while replacing generated instructions with the flat Markdown workflow.",
+    explanation: "Carries forward local practice and TDD while replacing generated instructions with the resolver, Business and Design guidance, and the shared change and recording procedures.",
     tone: "violet"
   },
   "Convert The Library": {
-    explanation: "The agent consolidates rules from older specs, the HTML map and area records into DECISIONS.md before retiring the original documents.",
+    explanation: "The agent maps each source decision to its own record before turning the flat file into the index or retiring older originals.",
     tone: "amber"
   },
-  "Harvest The Business Decisions": {
-    explanation: "Preserves the identity, scope and history of each distinct rule. Incoming links to HTML anchors become links to Markdown ID headings.",
+  "Route an Existing Decision Graph": {
+    explanation: "For a 0.22 library, the agent sorts existing routes into Business and Design. Each decision keeps its file, stable ID and bookmarks.",
+    tone: "teal"
+  },
+  "Harvest Business and Design Decisions": {
+    explanation: "Older sources can contain both promises to users and shared design choices. Each decision keeps its scope and history, and incoming links lead to its new record.",
     tone: "green",
     reference: {
       label: "OpenSpec",
@@ -129,7 +161,7 @@ const updateAnnotations: Record<string, Annotation> = {
     tone: "amber"
   },
   "Validate": {
-    explanation: "Checks each legacy decision against the consolidated file and the report. It also verifies links, project policy, and recovery of uncommitted work before the marker advances.",
+    explanation: "Checks each source decision against its record and verifies the graph. It also verifies links, project policy, and recovery of uncommitted work before the marker advances.",
     tone: "lime"
   }
 };
@@ -152,7 +184,7 @@ const removeAnnotations: Record<string, Annotation> = {
     tone: "violet"
   },
   "Deactivate The Skill Without Losing User Data": {
-    explanation: "Deactivates the skill while preserving DECISIONS.md, project-owned documents and historical backups.",
+    explanation: "Deactivates the skill while preserving the index, records, topic maps, project-owned documents and historical backups.",
     tone: "amber"
   },
   "Validate": {
@@ -230,7 +262,7 @@ const promptDefinitions = [
     id: "init",
     tabLabel: "Install",
     actionLabel: "installation",
-    summary: "Installs the skill with the project’s testing discipline and guidance on how to address each reader. A confirmed rule creates the first decision file.",
+    summary: "Installs the skill with the project’s testing discipline and audience guidance. It discovers design checks and can configure Outtrue for a project that opts in.",
     instruction: "Run npx simplest-sdd@latest init and follow the instructions",
     rawUrl: "/init-prompt.txt",
     githubUrl: "https://github.com/marcebollin/simplest-sdd/blob/main/prompts/init.md",
@@ -240,7 +272,7 @@ const promptDefinitions = [
     id: "update",
     tabLabel: "Update",
     actionLabel: "migration",
-    summary: "Adds missing communication guidance and keeps established preferences. Older Markdown and HTML libraries become one DECISIONS.md file after the agent checks links and preserves originals that need recovery.",
+    summary: "Keeps existing Business and Design records and converts older libraries. It honors the project’s design-lint choice and offers optional setup on compatible projects where the choice is open.",
     instruction: "Run npx simplest-sdd@latest update and follow the instructions",
     rawUrl: "/update-prompt.txt",
     githubUrl: "https://github.com/marcebollin/simplest-sdd/blob/main/prompts/update.md",
@@ -250,7 +282,7 @@ const promptDefinitions = [
     id: "remove",
     tabLabel: "Remove",
     actionLabel: "removal",
-    summary: "Deactivates the workflow and preserves the decision file, project practices and older project-owned documents.",
+    summary: "Deactivates the workflow and preserves the decision graph, project practices and older project-owned documents.",
     instruction: "Run npx simplest-sdd@latest remove and follow the instructions",
     rawUrl: "/remove-prompt.txt",
     githubUrl: "https://github.com/marcebollin/simplest-sdd/blob/main/prompts/remove.md",
@@ -265,7 +297,7 @@ const currentRelease = schemaVersions.versions.find(
 
 <BaseLayout
   title="How Simplest SDD works"
-  description="Read the instructions that teach an agent to keep product decisions, learn project practices and migrate older Simplest SDD libraries."
+  description="Read the instructions that teach an agent to keep business and design decisions, learn project practices and migrate older Simplest SDD libraries."
   canonicalPath="/how/"
   bodyClass="how-body"
 >

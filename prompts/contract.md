@@ -1,6 +1,6 @@
 ## The Workflow Contract
 
-Install the skill in the project's vocabulary. Keep its instructions short enough to read before a change. Store each lasting business decision once.
+Install the skill in the project's vocabulary. Keep its instructions short enough to read before a change. Store each lasting business or design decision once.
 
 ### `AGENTS.md` Section
 
@@ -9,7 +9,7 @@ Preserve the project's instructions and add this route.
 ```markdown
 ## Product decisions and reuse
 
-Use `.agents/skills/spec-library/SKILL.md` for features and fixes, questions about product intent, and conversations that settle a lasting product rule or change how we work.
+For features and fixes, design-system work, questions about product intent, or conversations that settle a rule or change how we work, start at the [Business and Design decision skill](.agents/skills/spec-library/SKILL.md).
 
 **Extend before you build.** Look for a component, flow or rule that already does the job. Inspect its callers and preserve the behavior its existing users rely on.
 
@@ -26,66 +26,35 @@ Write the brief as instructions for questions, updates and handoffs. Follow the 
 
 ```text
 .agents/skills/spec-library/
-  SKILL.md       workflow, testing and local project practice
-  DECISIONS.md   business rules, created with the first lasting decision
+  SKILL.md                request routing, lookup and local project practice
+  workflows/business.md   product promises, audience and scope
+  workflows/design.md     design-system decisions and their checks
+  workflows/design-lint.md  optional consumer Outtrue setup
+  workflows/enforce.md    checks for Business, Design or shared rules and their visual examples
+  workflows/change.md     implementation and verification
+  workflows/record.md     writing a settled rule and checking the graph
+  DECISIONS.md            Business and Design sections, created with the first rule
+  records/<ID>.md         one decision and its evidence
+  topics/<area>.md        optional map for a group of related records
 ```
 
-A fresh installation can consist of the skill entrypoint alone. Use Markdown headings to group decisions as the product grows. The framework needs no generated HTML, separate index, area files, templates or references directory. Keep existing project-owned resources that still serve a purpose.
+Install the entrypoint and the workflows below as separate files. The main skill selects Business, Design, or both before choosing lookup, implementation or recording. For a populated index, put retrieval links beneath `## Business` or `## Design`. Both headings stay visible as the library grows. A link to a whole workflow invokes it. A link to a section can refer back to guidance such as Project practice. Preserve supported frontmatter fields and invocation policy on update. Fill in Project practice with the project's actual guidance. When the index exists, turn the inline `DECISIONS.md` path in the lookup step into a relative Markdown link to it. An empty library needs no index, records or maps. Keep existing project-owned resources that still serve a purpose.
 
-### `SKILL.md`
-
-Use the following as the installed entrypoint. Fill in Project practice with the repository's actual testing discipline, verified commands or links to its existing instructions, and any established local workflow. Preserve supported frontmatter fields and invocation policy on update.
-
-```markdown
----
-name: spec-library
-description: Find and maintain business decisions and shared capabilities for features and fixes. Use in ordinary conversation when the user settles a product rule, corrects a recurring project practice, or asks why the product works this way.
----
-<!-- simplest-sdd-schema-version: {{schemaVersion}} -->
-
-# Product decisions
-
-The product's rules live in `DECISIONS.md` beside this skill. Create it when there is a first lasting decision to save. Search by product term, affected surface, shared capability or decision ID. Read the matching records and follow related IDs in either direction.
-
-## Learn from conversation
-
-- When the user states or corrects a lasting product promise, update its record in the same turn, even during a discussion with no coding task. Find an existing rule first. Amend it, supersede it or add a new ID as appropriate. An explicit instruction needs no second confirmation.
-- When the user establishes a recurring way of working on this project, update the smallest relevant instruction under **Project practice**. If an existing project policy or testing skill already owns it, maintain that source and link to it here. Keep standing communication preferences with the audience guidance in or linked from `AGENTS.md`, scoped to the reader the user named. Preserve these local refinements across framework updates.
-- Keep ideas, unanswered questions and one-off directions in the conversation. A question about the current rule is a lookup. If it is genuinely unclear whether a correction should apply next time and that distinction matters, ask. Honor requests to brainstorm or read without editing.
-- A repeated correction can reveal an improvement. Check the saved rule and the evidence, suggest a lasting change if the intended policy is uncertain, then apply the user's decision. Keep one current instruction for each practice. A conversational edit applies to this project and keeps the installed schema marker intact.
-- Say what you saved and where. When the same guidance is already present, cite it. Recording an agreement does not itself authorize a product change or establish that it shipped.
-
-## Features and fixes
-
-1. Locate the affected decisions, related rules and actual callers. If a request conflicts with a settled rule, cite its ID and ask which outcome should hold unless the user has already settled the conflict.
-2. Reuse what fits. Extend one capability for real variations such as a size or a second site. Keep flows separate when their business rules differ. Check both the new use and the existing consumers.
-3. Follow Project practice to implement and verify the requested behavior. A fix that restores a rule can cite its existing ID. Record a lasting change to product intent or a deliberate sharing boundary.
-4. Report the outcome, checks and affected IDs. Link the decision that explains the change.
-
-## Writing a decision
-
-Use a `##` heading for a product area and an ID-only heading such as `### EXP-014` for each rule. Its stable Markdown link is `#exp-014`. Lead with the status and a short sentence stating the rule. Include who it applies to, the known reason and any exact limit or exception. Name shared consumers and allowed variation when relevant. Link decisions that depend on one another. Preserve confirmation and change history. Omit empty fields.
-
-Use `proposed` for an explicit proposal, `approved` for a confirmed rule awaiting delivery and `active` for confirmed, shipped behavior. Amend compatible changes under the same ID. If an approved extension is still pending, identify its scope and keep the shipped rule visible until delivery. A reversal gets a new ID. When the replacement takes effect, mark the old rule `superseded` and link its successor. Use `retired` for a rule that ended. Keep IDs unique and never renumber them. As the file grows, add area headings and search for matching sections. Keep a short vocabulary entry only when competing names conceal a real relationship.
-
-## Questions
-
-Use the request, prior answers, decisions and code first. There is no minimum number of questions. Ask only about an open choice that materially changes the result, including a difficult technical choice with lasting consequences. Group independent questions, explain the trade-off, and continue work that can proceed.
-
-## On request
-
-- **"Grill me."** Explore open choices in rounds and record confirmed lasting decisions.
-- **"Why does it work this way?"** Cite the decision and distinguish its recorded reason from inference.
-- **"Review reuse."** Find concrete consumers of the same rule and assess whether they can share a capability.
-
-## Project practice
-
-Use this section for the project's testing discipline and the recurring workflow refinements its maintainers establish.
-```
+{{skillFiles}}
 
 ### Project Practice
 
 Replace the generic sentence under Project practice with what you found. When the project uses TDD, start with a failing behavioral test, make it pass, then refactor with the tests green. Keep command flags, prerequisites and existing testing skills. Preserve another defined approach or an intentional test-free policy. If no testing policy exists, identify the available checks. Keep a project rule in one canonical place.
+
+### Design Lint Adoption
+
+During both init and update, resolve the consuming project's design checks alongside its testing discipline. Start with the current request and the saved preference under **Project practice** or its linked policy. Inspect actual UI source, the design-system primitives, the package manager and existing lint configuration. Reuse an established Outtrue configuration or another chosen design check and its command. A dependency in a manifest or a generic linter alone does not establish Outtrue usage or opt-in. Apply the project’s existing rule-maintenance practice to Business and Design independently of its choice of Outtrue.
+
+- **Opted in.** An explicit request such as “install with Outtrue” or an existing project instruction to use it settles the choice. In the same run, apply the installed `workflows/design-lint.md` procedure from this contract in the consumer package. Verify and reuse a working configuration, or complete the missing setup. Report the per-rule results and show the session-handoff examples for any newly enabled or authored lint rules.
+- **Choice open.** If React components or Tailwind v4 classes and a design system are present, offer to configure Outtrue now or keep the existing checks. Explain the preset, the first report-only run, and the option to maintain applicable lint rules automatically as future decisions are confirmed. On acceptance, perform setup before handing back. For an unattended run with no answer, finish the library installation, leave lint tooling untouched and note the pending option. Silence does not settle the preference.
+- **Skipped or inapplicable.** Honor a saved opt-out or the project's chosen alternative. On a project using neither React nor Tailwind v4, skip Outtrue and use the available verification. An explicit later request can change the choice.
+
+Save the resolved design-lint practice beside the testing discipline in the installed skill's Project practice, or link its canonical project policy. Include the accepted or declined choice, package scope, verified command where available, and any standing permission to maintain Business, Design or shared lint rules. New sessions reuse the saved choice without asking again. Finish the independent library installation or migration if optional setup is skipped, pending or blocked. Record any outstanding setup prerequisite and distinguish it from violations in a completed scan.
 
 ### Claude Compatibility
 

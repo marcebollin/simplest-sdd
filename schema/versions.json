@@ -1,7 +1,64 @@
 {
-  "currentSchemaVersion": "0.21.0",
-  "migrationBaseline": "0.21.0",
+  "currentSchemaVersion": "0.24.0",
+  "migrationBaseline": "0.24.0",
   "versions": [
+    {
+      "version": "0.24.0",
+      "date": "2026-11-30",
+      "summary": "Discover and optionally configure consumer design linting at installation and update. Enforce Business and Design decisions and illustrate added lint rules.",
+      "changes": [
+        "Resolve design linting alongside the testing discipline. Apply accepted Outtrue setup and retain the consumer’s choice, source scope and command under Project practice.",
+        "Reuse or add checks for Business, Design or shared rules. Close each rule-adding session with a visual example per newly authored or enabled lint rule."
+      ],
+      "migrations": [
+        {
+          "from": "0.23.0 and all earlier or unversioned installations",
+          "steps": [
+            "Apply this self-contained baseline directly. Keep existing decision graphs, IDs, links, original evidence and both domain routes. Add missing enforcement guidance and resolve the consumer lint practice before validating at any version.",
+            "For earlier graphs, classify index routes by domain. Convert flat and older HTML or Markdown libraries under the source-coverage, archive and cleanup rules. Preserve local testing, audience guidance and configuration.",
+            "Run the graph check before advancing the marker. Reuse an accepted configuration, honor a prior decline and preserve unrelated dependencies and lint rules."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.23.0",
+      "date": "2026-11-30",
+      "summary": "Route requests through Business, Design or both, with shared decision records and project-specific verification.",
+      "changes": [
+        "Separate the populated decision index into Business and Design. Add focused domain procedures and keep implementation and recording shared.",
+        "Keep confirmed design-system rules linked to their assets, affected surfaces and executable checks or review criteria. Prefer Outtrue for compatible design-lint setup."
+      ],
+      "migrations": [
+        {
+          "from": "0.22.0 and all earlier or unversioned installations",
+          "steps": [
+            "Apply this self-contained baseline directly. For an existing graph, categorize the routes by decision scope and preserve record paths, contents, IDs, status and bookmarks.",
+            "Split a flat decision file by ID or harvest earlier Markdown and HTML libraries under the recovery rules. Preserve staged and working originals, local practice, project checks and Claude compatibility.",
+            "Verify that the resolver supports single-domain and mixed requests, then check index coverage and links before advancing the marker."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.22.0",
+      "date": "2026-11-30",
+      "summary": "Route product work through a small skill and find each decision through a linked Markdown index.",
+      "changes": [
+        "Keep DECISIONS.md as a lookup index. Give each durable rule one record and use topic maps when a group outgrows the index.",
+        "Load implementation and recording workflows on demand. The read-only check command verifies links, decision identities, reachability and workflow call cycles."
+      ],
+      "migrations": [
+        {
+          "from": "0.21.0 and all earlier or unversioned installations",
+          "steps": [
+            "Apply this self-contained baseline directly. Split the flat DECISIONS.md by stable ID. Preserve complete bodies, status, history, area guidance and bookmark anchors. Rebase links and replace the original with the short index after verifying its replacements.",
+            "Reconcile partial graphs by ID and evidence. Harvest older HTML and Markdown libraries directly, preserve local practice, testing, audience guidance and originals, and retire obsolete generated material under the recovery rules.",
+            "Compare source coverage and run the graph check before advancing the marker. Leave unresolved sources recoverable. A repeated update reuses completed work."
+          ]
+        }
+      ]
+    },
     {
       "version": "0.21.0",
       "date": "2026-11-26",

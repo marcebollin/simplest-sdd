@@ -1,6 +1,6 @@
 # Read-later project: generated result
 
-Historical example from the spec-based workflow. [Current decision file](DECISIONS.md).
+Historical example from the spec-based workflow. [Current decision index](DECISIONS.md).
 
 This is an abbreviated example of the system generated for a mature read-later application.
 

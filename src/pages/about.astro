@@ -6,13 +6,14 @@ import AnimatedWordmark from "../components/AnimatedWordmark.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import schema from "../../schema/versions.json";
-import decisionExample from "../../examples/DECISIONS.md?raw";
+import decisionIndex from "../../examples/DECISIONS.md?raw";
+import decisionExample from "../../examples/records/DES-001.md?raw";
 import { skillSources } from "../lib/skill-sources";
 
 const steps = [
   {
     title: "Find the rule and its consumers",
-    description: "For a feature or fix, the agent searches DECISIONS.md by product name, surface or ID. Related decisions and actual callers show which other lists, sites or customers could be affected."
+    description: "The agent starts in Business for a product promise or Design for a shared component, token or interaction. A feature can touch both sections. It opens the records that match the request. Their links and actual callers show which other lists, sites or customers could be affected."
   },
   {
     title: "Reuse what fits",
@@ -20,18 +21,19 @@ const steps = [
   },
   {
     title: "Verify the change and record the decision",
-    description: "The agent follows the project’s testing discipline, including TDD where configured, and checks affected consumers. A new promise updates the owning record. A fix that restores an existing rule can cite its ID."
+    description: "The agent follows the project’s testing discipline, including TDD where configured, and checks affected consumers. A new promise or design agreement updates its owning record and the check that supports it. A fix that restores an existing rule can cite its ID."
   }
 ];
 
 const conversationExamples = [
-  ["“Partner lists use the same item card.”", "The agent adds the partner list to the existing card decision in DECISIONS.md. The record keeps its ID, its reason and the sizes each list can use."],
+  ["“Partner lists use the same item card.”", "The agent adds the partner list to the shared-card record in Design. The record keeps its ID, its reason and the sizes each list can use."],
   ["“When a card changes, check both sizes.”", "This is a recurring instruction for the team. The agent adds it once to Project practice in SKILL.md and uses it the next time a card changes."],
   ["“Could we try an extra-small card?”", "The agent can explore the idea. The suggestion stays in the conversation until someone settles the product rule."]
 ];
 
 const activationTriggers = [
   "A feature or fix that affects product behavior",
+  "A shared choice about tokens, components, accessibility or interaction",
   "A request that may conflict with a recorded rule, or extend one",
   "Anything new that an existing component, flow, or rule might already cover",
   "A question about why the product works the way it does",
@@ -41,14 +43,22 @@ const activationTriggers = [
 const projectTree = `AGENTS.md                         # routes project work to the skill
 CLAUDE.md                         # imports AGENTS.md
 .agents/skills/spec-library/
-  SKILL.md                        # workflow, TDD and project practice
-  DECISIONS.md                    # created with the first decision
+  SKILL.md                        # resolver, TDD and project practice
+  workflows/business.md           # user promises and product behavior
+  workflows/design.md             # shared design choices and checks
+  workflows/design-lint.md        # optional design-lint setup
+  workflows/enforce.md            # checks for Business or Design decisions
+  workflows/change.md             # implement and verify a request
+  workflows/record.md             # save and check a decision
+  DECISIONS.md                    # Business and Design
+  records/DES-001.md              # one shared-card decision
+  topics/<area>.md                # optional topic map
 .claude/skills/spec-library       # links to the same skill`;
 ---
 
 <BaseLayout
   title="What is Simplest SDD?"
-  description="Why Simplest SDD exists, how its library of business decisions works, and when it helps."
+  description="Why Simplest SDD exists, how its library of business and design decisions works, and when it helps."
   canonicalPath="/about/"
   bodyClass="about-body"
 >
@@ -60,7 +70,7 @@ CLAUDE.md                         # imports AGENTS.md
       <div class="about-hero__copy">
         <p class="hero-summary">
           Code shows how a feature works today. A short decision tells the next person or agent who relies on it
-          and why. Simplest SDD saves those agreements in one Markdown file as you work.
+          and why. Simplest SDD saves those agreements under Business or Design so later sessions can reuse them.
         </p>
       </div>
     </section>
@@ -128,7 +138,7 @@ CLAUDE.md                         # imports AGENTS.md
       <div class="workflow-notes prose">
         <p>
           A decision starts with a stable ID, status and rule. Add the reason, affected surfaces and any sharing
-          boundary another maintainer should know. A related ID links directly to another heading in the same file.
+          boundary another maintainer should know. For example, the card interaction in Design links to the Business rule for which time estimates to display.
         </p>
       </div>
     </section>
@@ -200,12 +210,12 @@ CLAUDE.md                         # imports AGENTS.md
         <CopyInstruction
           label="Install"
           action="init"
-          description="Give the agent guidance on how to talk to your clients and team. Install the local skill with the project’s testing discipline."
+          description="Install the skill with your testing and communication practices. Choose whether to configure Outtrue if it fits your project."
         />
         <CopyInstruction
           label="Update"
           action="update"
-          description="Fill gaps in communication guidance and keep your existing preferences. Consolidate older libraries into one decision file."
+          description="Keep existing decisions and project practices. Resolve design linting on compatible projects that have yet to choose it."
         />
         <CopyInstruction
           label="Remove"
@@ -213,9 +223,32 @@ CLAUDE.md                         # imports AGENTS.md
           description="Deactivate the framework while preserving your recorded decisions."
         />
       </div>
+      <div class="workflow-notes prose" id="lint-rules">
+        <h3>Lint rules in your project</h3>
+        <p>
+          During <code>init</code> and <code>update</code>, the agent looks for your existing checks.
+          If your project uses React components or Tailwind v4 classes, you can ask it to configure Outtrue.
+          It applies the recommended preset and reports findings by rule. You can also keep your current tools.
+          Project practice remembers your choice and check command for later sessions.
+        </p>
+        <p>
+          You can authorize automatic lint-rule maintenance for Business, Design or both. When you settle
+          a decision that a linter can check, the agent adds or updates its rule in the same session.
+          The closing report shows a visual example for every newly written or enabled rule, including
+          preset rules with zero findings. Here’s how a business rule for LinkedIn previews could appear.
+        </p>
+        <table class="lint-example">
+          <caption>Only published information may appear in a LinkedIn preview</caption>
+          <thead><tr><th scope="col">Triggers</th><th scope="col">Passes</th></tr></thead>
+          <tbody><tr>
+            <td>The preview imports a private ledger to read its unpublished balance.</td>
+            <td>The preview imports a public summary prepared for sharing.</td>
+          </tr></tbody>
+        </table>
+      </div>
       <p class="update-note">
-        The CLI prints instructions for your coding agent to apply. Schema {schema.currentSchemaVersion} reads old Markdown specs,
-        HTML feature folders and the 0.19 decision map and area pages. It keeps business rules, stable IDs, links, history,
+        The CLI prints instructions for your coding agent to apply. Schema {schema.currentSchemaVersion} reads the flat Markdown decision file,
+        older specs and HTML area pages. It organizes rules under Business and Design and keeps stable IDs, links, history,
         testing commands and local practices, then removes the obsolete generated pages, references and empty directories.
       </p>
       <p class="update-note">
@@ -243,17 +276,21 @@ CLAUDE.md                         # imports AGENTS.md
         </div>
         <div class="artifact-copy prose">
           <p>
-            <strong>SKILL.md</strong> holds the workflow and the team’s testing and project practices.
+            <strong>SKILL.md</strong> routes requests and holds the team’s testing discipline, design-lint preference and local commands.
             <code>AGENTS.md</code> routes the agent to it and holds or links to the team’s communication guidance.
             Claude uses the same instructions through its compatibility link.
           </p>
           <p>
-            <strong>DECISIONS.md</strong> appears with the first decision. New product areas get headings in the same
-            file. Search by rule, surface or shared capability and follow the links between IDs. You can read and edit
+            <strong>DECISIONS.md</strong> appears with the first decision. Its Business and Design sections route you to the relevant records and topic maps.
+            Open the matching record for the rule, its exceptions and its history. You can read and edit
             the original Markdown in a repository viewer or text editor.
           </p>
           <details class="decision-example">
-            <summary>Read the decision file for the shared card example</summary>
+            <summary>Read the example decision index</summary>
+            <pre><code>{decisionIndex.trim()}</code></pre>
+          </details>
+          <details class="decision-example">
+            <summary>Read the shared card record</summary>
             <pre><code>{decisionExample.trim()}</code></pre>
           </details>
         </div>
@@ -785,6 +822,27 @@ CLAUDE.md                         # imports AGENTS.md
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     border: 1px solid var(--line);
+  }
+
+  .lint-example {
+    width: 100%;
+    max-width: 68ch;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .lint-example caption {
+    padding-block: .5rem;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .lint-example th,
+  .lint-example td {
+    width: 50%;
+    padding: .65rem;
+    border: 1px solid var(--line);
+    vertical-align: top;
   }
 
   .update-note {
