@@ -43,16 +43,12 @@ const activationTriggers = [
 const projectTree = `AGENTS.md                         # routes project work to the skill
 CLAUDE.md                         # imports AGENTS.md
 .agents/skills/spec-library/
-  SKILL.md                        # resolver, TDD and project practice
-  workflows/business.md           # user promises and product behavior
-  workflows/design.md             # shared design choices and checks
-  workflows/design-lint.md        # optional design-lint setup
-  workflows/enforce.md            # checks for Business or Design decisions
+  SKILL.md                        # lookup, TDD and project practice
   workflows/change.md             # implement and verify a request
   workflows/record.md             # save and check a decision
-  DECISIONS.md                    # Business and Design
+  workflows/design-lint.md        # optional design-lint setup
+  DECISIONS.md                    # one line per record: Business, Design
   records/DES-001.md              # one shared-card decision
-  topics/<area>.md                # optional topic map
 .claude/skills/spec-library       # links to the same skill`;
 ---
 
@@ -69,8 +65,9 @@ CLAUDE.md                         # imports AGENTS.md
       <h1 id="about-title">Why record <span class="title-highlight title-highlight--orange">product decisions</span>?</h1>
       <div class="about-hero__copy">
         <p class="hero-summary">
-          Code shows how a feature works today. A short decision tells the next person or agent who relies on it
-          and why. Simplest SDD saves those agreements under Business or Design so later sessions can reuse them.
+          Code shows how a feature works today. A short decision tells the agent who relies on it and why.
+          Simplest SDD saves those agreements under Business or Design so later sessions can reuse them.
+          When you want to know one, ask the agent.
         </p>
       </div>
     </section>
@@ -137,8 +134,8 @@ CLAUDE.md                         # imports AGENTS.md
       </ol>
       <div class="workflow-notes prose">
         <p>
-          A decision starts with a stable ID, status and rule. Add the reason, affected surfaces and any sharing
-          boundary another maintainer should know. For example, the card interaction in Design links to the Business rule for which time estimates to display.
+          A record is a stable ID, a status and the rule, with optional lines for why, scope, the check that verifies it
+          and related records. It is written for the agent, not for reading. For example, the card interaction in Design links to the Business rule for which time estimates to display.
         </p>
       </div>
     </section>
@@ -233,23 +230,15 @@ CLAUDE.md                         # imports AGENTS.md
         </p>
         <p>
           You can authorize automatic lint-rule maintenance for Business, Design or both. When you settle
-          a decision that a linter can check, the agent adds or updates its rule in the same session.
-          The closing report shows a visual example for every newly written or enabled rule, including
-          preset rules with zero findings. Here’s how a business rule for LinkedIn previews could appear.
+          a decision that a linter can check, the agent adds or updates its rule in the same session and
+          names it in the record. It reports new rules by ID with their findings count.
         </p>
-        <table class="lint-example">
-          <caption>Only published information may appear in a LinkedIn preview</caption>
-          <thead><tr><th scope="col">Triggers</th><th scope="col">Passes</th></tr></thead>
-          <tbody><tr>
-            <td>The preview imports a private ledger to read its unpublished balance.</td>
-            <td>The preview imports a public summary prepared for sharing.</td>
-          </tr></tbody>
-        </table>
       </div>
       <p class="update-note">
-        The CLI prints instructions for your coding agent to apply. Schema {schema.currentSchemaVersion} reads the flat Markdown decision file,
-        older specs and HTML area pages. It organizes rules under Business and Design and keeps stable IDs, links, history,
-        testing commands and local practices, then removes the obsolete generated pages, references and empty directories.
+        The CLI prints instructions for your coding agent to apply. Schema {schema.currentSchemaVersion} rewrites every existing
+        library for agents. Each rule keeps its ID, limits, exceptions, consumers, reason and check. Dates, approval stories
+        and verification logs stay in Git. Topic maps fold into the index. HTML files, bookmark anchors, evidence pages
+        and superseded records are removed. Testing commands and local practices are preserved.
       </p>
       <p class="update-note">
         The update also clears obsolete generated reports from earlier framework backups. Git retains clean, tracked
@@ -281,9 +270,9 @@ CLAUDE.md                         # imports AGENTS.md
             Claude uses the same instructions through its compatibility link.
           </p>
           <p>
-            <strong>DECISIONS.md</strong> appears with the first decision. Its Business and Design sections route you to the relevant records and topic maps.
-            Open the matching record for the rule, its exceptions and its history. You can read and edit
-            the original Markdown in a repository viewer or text editor.
+            <strong>DECISIONS.md</strong> appears with the first decision. It lists one line per record under Business and Design.
+            Each record holds the rule, its scope and the check that verifies it, with no HTML or history.
+            The agent reads these files. To find out about a decision, ask the agent.
           </p>
           <details class="decision-example">
             <summary>Read the example decision index</summary>
@@ -822,27 +811,6 @@ CLAUDE.md                         # imports AGENTS.md
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     border: 1px solid var(--line);
-  }
-
-  .lint-example {
-    width: 100%;
-    max-width: 68ch;
-    border-collapse: collapse;
-    text-align: left;
-  }
-
-  .lint-example caption {
-    padding-block: .5rem;
-    text-align: left;
-    font-weight: 600;
-  }
-
-  .lint-example th,
-  .lint-example td {
-    width: 50%;
-    padding: .65rem;
-    border: 1px solid var(--line);
-    vertical-align: top;
   }
 
   .update-note {

@@ -1,7 +1,27 @@
 {
-  "currentSchemaVersion": "0.24.0",
-  "migrationBaseline": "0.24.0",
+  "currentSchemaVersion": "0.25.0",
+  "migrationBaseline": "0.25.0",
   "versions": [
+    {
+      "version": "0.25.0",
+      "date": "2026-12-08",
+      "summary": "Write decisions for agents only: terse Markdown records under Business and Design, with no HTML, topic maps, bookmarks or history kept for human reading.",
+      "changes": [
+        "A record holds an ID heading, an approved or active status, the rule and optional Why, Scope, Check and See lines. The index lists one line per record under Business and Design. Git keeps the history.",
+        "The skill is SKILL.md plus change, record and optional design-lint workflows. Business and Design routing and rule enforcement fold into them. Lint setup reports results by rule in text instead of visual examples.",
+        "The graph check rejects HTML, files outside the library layout, retired workflows and statuses other than approved and active."
+      ],
+      "migrations": [
+        {
+          "from": "0.24.0 and all earlier or unversioned installations",
+          "steps": [
+            "Apply this self-contained baseline directly. Rewrite every rule in the terse record format under its existing ID. Keep limits, permissions, exceptions, consumers, reasons and checks. Drop dates, approval stories, verification logs, history and HTML.",
+            "Fold topic maps into the one-line index, delete superseded and retired records and list proposals in the report. Remove HTML files, bookmark anchors, evidence pages and the retired business, design and enforce workflows after archiving uncommitted originals.",
+            "Convert flat, HTML and older Markdown libraries under the same rules. Preserve Project practice, the design-lint choice, audience guidance and testing policy. Run the graph check before advancing the marker."
+          ]
+        }
+      ]
+    },
     {
       "version": "0.24.0",
       "date": "2026-11-30",

@@ -1,8 +1,8 @@
-# Change and verify a feature or design
+# Change and verify
 
-Use this procedure for an implementation request. Start with the request, the IDs and constraints from the selected Business or Design routes, and Project practice from the entrypoint.
+Inputs: the request, the applicable IDs and constraints, and Project practice.
 
-1. Inspect the current behavior, the component or flow that owns it, and its actual callers. Identify which existing consumers rely on the same rule. If the request contradicts a settled rule, cite the ID and resolve the choice with the user unless they already settled it.
-2. Reuse or extend the capability when the consumers share a rule. Keep a separate flow where the business promise differs. Implement the requested scope under the project's testing discipline, including test-first work where configured.
-3. Verify the requested behavior and affected existing consumers using the project checks. Run the checks identified in the affected Business and Design records. When implementing or revising a repeatable constraint, [enforce the decision](enforce.md) and carry the rule IDs, results and any new-rule visuals into the handoff. On failure, fix and rerun what you can. Identify any missing prerequisite or remaining failure and leave delivery unverified.
-4. A fix that restores an existing rule cites that record. If the user settled a lasting change to a business promise, design rule or sharing boundary, [record the change](record.md) with the affected IDs, agreement and available delivery evidence. An undelivered agreement can still be recorded as approved. Report the outcome, checks, outstanding gaps and links to the affected decisions.
+1. Inspect the current behavior, the component or flow that owns it and its actual callers. If the request contradicts a recorded rule, cite the ID and resolve the choice with the user unless they already settled it.
+2. Reuse or extend the capability when its consumers share a rule. Keep a separate flow where the promise differs. Implement under the project's testing discipline, test-first where configured.
+3. Verify the request and the affected consumers with the project checks and each record's `Check`. For a repeatable rule, reuse or add the smallest lint rule or behavioral test that catches a violation, and exercise one passing and one failing case. Use a review criterion only when the rule needs judgment. Report missing prerequisites or failures and leave delivery unverified.
+4. A fix that restores a rule cites its ID. A lasting change the user settled goes to [record](record.md) with the check result. Report newly added lint rules by ID with their findings count.

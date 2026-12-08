@@ -1,11 +1,9 @@
-# Reading list decision index
-
-<a id="lists"></a>
+# Decisions
 
 ## Business
 
-- <a id="lst-001"></a>When deciding which items show an estimated reading time or a known runtime, read [LST-001](records/LST-001.md).
+- [LST-001](records/LST-001.md) which items show reading time or runtime
 
 ## Design
 
-- <a id="des-001"></a>When changing how a card opens, its sizes or which lists share it, read [DES-001](records/DES-001.md).
+- [DES-001](records/DES-001.md) shared item card: sizes, activation, consumers

@@ -120,13 +120,27 @@ test("the resolver loads the implementation and recording procedures separately"
   assert.ok(skill.includes(`<!-- simplest-sdd-schema-version: ${versions.currentSchemaVersion} -->`));
   assert.match(skill, /DECISIONS\.md/);
   assert.match(skill, /^## Project practice$/m);
-  assert.match(skill, /\]\(workflows\/business\.md\)/);
-  assert.match(skill, /\]\(workflows\/design\.md\)/);
+  assert.match(skill, /\*\*Business\*\*/);
+  assert.match(skill, /\*\*Design\*\*/);
   assert.match(skill, /\]\(workflows\/change\.md\)/);
   assert.match(skill, /\]\(workflows\/record\.md\)/);
-  assert.doesNotMatch(skill, /npx simplest-sdd|superseded/);
-  for (const status of ["proposed", "approved", "active", "superseded", "retired"]) {
+  assert.match(skill, /\]\(workflows\/design-lint\.md\)/);
+  assert.doesNotMatch(skill, /npx simplest-sdd|superseded|workflows\/(?:business|design|enforce)\.md/);
+  for (const status of ["approved", "active"]) {
     assert.ok(recording.includes(`\`${status}\``), status);
+  }
+  for (const status of ["proposed", "superseded", "retired"]) {
+    assert.ok(!recording.includes(status), status);
+  }
+});
+
+test("installed instructions are written for agents, with no HTML or visual handoff", t => {
+  for (const output of [run(["init", "--cwd", project(t)]), run(["update", "--cwd", project(t, "0.24.0")])]) {
+    const contract = output.slice(output.indexOf("## The Workflow Contract"));
+    assert.match(contract, /people consult a decision by asking the agent/i);
+    assert.match(contract, /no HTML/);
+    assert.match(contract, /Nothing else belongs in the library: no HTML, topic maps/);
+    assert.doesNotMatch(contract, /visual example|Session handoff|Triggers|<a id|<details>|explicit HTML anchor/i);
   }
 });
 
@@ -269,8 +283,12 @@ test("the migration covers the original formats and protects decisions and uncom
   for (const source of ["business.html", "business.md", "technical.html", "plan.html", "archive/"]) {
     assert.ok(output.includes(source), source);
   }
-  assert.match(output, /open questions, suggestions and rejected alternatives out of the decision set/i);
-  assert.match(output, /Preserve existing IDs, attribution, reasons and scope/);
+  assert.match(output, /open questions, suggestions, proposals and rejected alternatives out of the decision set/i);
+  assert.match(output, /Preserve existing IDs, reasons and scope/);
+  assert.match(output, /Drop material kept for human reading/);
+  assert.match(output, /Delete `superseded` and `retired` records/);
+  assert.match(output, /Fold topic-map routes into the index/);
+  assert.match(output, /remove everything in the library outside the layout: all HTML files/);
   assert.match(output, /dirty, staged, untracked or non-Git original/);
   assert.match(output, /Keep the Git index intact/);
   assert.ok(output.includes("DECISIONS.md#"));
@@ -469,23 +487,18 @@ function addReadingListGraph(cwd) {
   return library;
 }
 
-test("both decision domains and consumer lint setup reach the rule handoff", t => {
+test("both domains share one enforcement step, and lint setup reports by rule without visuals", t => {
   const library = path.join(installGraph(t), skillHome, "workflows");
   const workflow = name => fs.readFileSync(path.join(library, name + ".md"), "utf8");
-  // The two domain routes share these action procedures.
-  for (const action of ["change", "record"]) {
-    assert.match(workflow(action), /\]\(enforce\.md(?:#[^)]+)?\)/, action);
+  assert.match(workflow("change"), /lint rule or behavioral test/);
+  assert.match(workflow("change"), /one passing and one failing case/);
+  assert.match(workflow("change"), /\]\(record\.md\)/);
+  assert.match(workflow("record"), /lint-rule maintenance/);
+  assert.match(workflow("record"), /`## Business`, `## Design`, or both/);
+  assert.match(workflow("design-lint"), /by rule ID, including zero counts/);
+  for (const name of ["change", "record", "design-lint"]) {
+    assert.doesNotMatch(workflow(name), /visual|Triggers|Passes|mockup|handoff/i, name);
   }
-  const enforcement = workflow("enforce");
-  assert.match(enforcement, /business/i);
-  assert.match(enforcement, /design/i);
-  const handoff = enforcement.split(/^## Session handoff\s*$/im)[1];
-  assert.ok(handoff, "expected a shared session handoff for newly added rules");
-  assert.match(workflow("design-lint"), /\]\(enforce\.md#session-handoff\)/);
-  assert.match(handoff, /visual example for (?:each|every) rule/i);
-  assert.match(handoff, /preset[^.\n]*zero violations/i);
-  assert.match(handoff, /Triggers.*Passes/i);
-  assert.match(handoff, /no rules were added[^.\n]*skip/i);
 });
 
 test("check follows the CLI's shipped routes on fresh install and on update", t => {
@@ -493,23 +506,31 @@ test("check follows the CLI's shipped routes on fresh install and on update", t 
   for (const command of ["init", "update"]) {
     const cwd = installGraph(t, command);
     const empty = snapshot(cwd);
-    assert.ok(run(["check", "--cwd", cwd]).includes(`0 records, 0 topic maps, ${workflows} workflows`));
+    assert.ok(run(["check", "--cwd", cwd]).includes(`0 records, ${workflows} workflows`));
     assert.deepEqual(snapshot(cwd), empty);
-    const library = addReadingListGraph(cwd);
-    assert.ok(run(["check", "--cwd", cwd]).includes(`2 records, 0 topic maps, ${workflows} workflows`));
-
-    // The business record is routed directly and the design record through a map.
-    writeFiles(library, [
-      ["topics/lists.md", "# Lists\n\nWhen changing card interaction, read [DES-001](../records/DES-001.md).\n"],
-      ["DECISIONS.md", "# Decision index\n\n## Business\n\nFor time estimates see [LST-001](records/LST-001.md).\n\n## Design\n\nWhen changing a card, use [Lists](topics/lists.md#lists).\n"]
-    ]);
-    assert.ok(run(["check", "--cwd", cwd]).includes(`2 records, 1 topic map, ${workflows} workflows`));
+    addReadingListGraph(cwd);
+    assert.ok(run(["check", "--cwd", cwd]).includes(`2 records, ${workflows} workflows`));
     const before = snapshot(cwd);
     const inventory = run(["update", "--cwd", cwd]);
     assert.match(inventory, /decision records in `records\/`: 2/);
-    assert.match(inventory, /topic maps in `topics\/`: 1/);
+    assert.match(inventory, /retired topic maps in `topics\/`: 0/);
+    assert.match(inventory, /HTML files in the library: 0/);
+    assert.match(inventory, /retired workflows: none/);
+    assert.match(inventory, /files outside the layout: none/);
     assert.deepEqual(snapshot(cwd), before);
   }
+});
+
+test("the record template in the recording workflow passes the check", t => {
+  const cwd = installGraph(t);
+  const library = addReadingListGraph(cwd);
+  const recording = fs.readFileSync(path.join(library, "workflows/record.md"), "utf8");
+  const template = recording.match(/^~~~markdown\n([\s\S]*?)\n~~~$/m)[1];
+  const line = recording.match(/`(- \[EXP-014\]\(records\/EXP-014\.md\)[^`]*)`/)[1];
+  writeFiles(library, [["records/EXP-014.md", template + "\n"]]);
+  fs.writeFileSync(path.join(library, "DECISIONS.md"),
+    fs.readFileSync(path.join(library, "DECISIONS.md"), "utf8").replace("## Design", `${line}\n\n## Design`));
+  assert.match(run(["check", "--cwd", cwd]), /Decision graph OK: 3 records/);
 });
 
 test("a populated index needs both domain headings, even when only one has decisions", t => {
@@ -532,26 +553,54 @@ test("a link outside the Business and Design sections cannot establish a route",
   const cwd = installGraph(t);
   const library = addReadingListGraph(cwd);
   writeFiles(library, [
-    ["topics/lists.md", "# Cards\n\n[DES-001](../records/DES-001.md)\n"],
-    ["DECISIONS.md", "# Index\n\n[Cards](topics/lists.md)\n\n## Business\n\n## Design\n\n## Notes\n\n[LST-001](records/LST-001.md)\n"]
+    ["DECISIONS.md", "# Index\n\n[DES-001](records/DES-001.md)\n\n## Business\n\n## Design\n\n## Notes\n\n[LST-001](records/LST-001.md)\n"]
   ]);
   const result = invoke(["check", "--cwd", cwd]);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /Unreachable topic: .*topics\/lists\.md/);
   for (const id of ["LST-001", "DES-001"]) {
     assert.ok(result.stderr.includes(`Unindexed record: ${skillHome}/records/${id}.md`));
   }
 });
 
-test("each domain procedure is directly reachable from the installed resolver", t => {
+test("check rejects HTML, retired statuses, topic maps, retired workflows and other files in the library", t => {
   const cwd = installGraph(t);
-  const library = path.join(cwd, skillHome);
-  const skill = path.join(library, "SKILL.md");
-  fs.writeFileSync(skill, fs.readFileSync(skill, "utf8").replaceAll("](workflows/design.md)", "](workflows/business.md)"));
-  fs.appendFileSync(path.join(library, "workflows/business.md"), "\nConsult [Design](design.md).\n");
+  const library = addReadingListGraph(cwd);
+  writeFiles(library, [
+    ["topics/lists.md", "# Lists\n\n- [DES-001](../records/DES-001.md)\n"],
+    ["index.html", "<!doctype html><title>Map</title>\n"],
+    ["source-history.md", "# Source history\n"],
+    ["design-evidence/precedents.md", "# Precedents\n"],
+    ["records/nested/EXP-001.md", "# EXP-001\n\n**active** Nested.\n"],
+    ["workflows/enforce.md", "# Enforce a decision\n"],
+    ["records/OLD-001.md", "# OLD-001\n\n**superseded** Replaced by DES-001.\n"]
+  ]);
+  const index = path.join(library, "DECISIONS.md");
+  fs.writeFileSync(index, fs.readFileSync(index, "utf8")
+    .replace("## Business\n", '## Business\n\n<a id="lst-001"></a>\n\n- [OLD-001](records/OLD-001.md) old rule\n'));
+  fs.appendFileSync(path.join(library, "records/DES-001.md"),
+    "\n<details><summary>History</summary>Approved 2026-07-15.</details>\n\nCode like `<a id=\"x\">` and `records/<ID>.md` is fine.\n");
+  const before = snapshot(cwd);
   const result = invoke(["check", "--cwd", cwd]);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /SKILL\.md must route directly to workflows\/design\.md/);
+  for (const diagnostic of [
+    'DECISIONS.md: remove HTML <a id="lst-001">',
+    "records/DES-001.md: remove HTML <details>",
+    "records/OLD-001.md: status must be approved or active, not superseded",
+    "Retired workflow: workflows/enforce.md",
+    "Outside the library layout: topics/",
+    "Outside the library layout: index.html",
+    "Outside the library layout: source-history.md",
+    "Outside the library layout: design-evidence/",
+    "Outside the library layout: records/nested/"
+  ]) assert.ok(result.stderr.includes(diagnostic), diagnostic);
+  assert.doesNotMatch(result.stderr, /remove HTML <a id="x">|<ID>/);
+
+  const inventory = run(["update", "--cwd", cwd]);
+  assert.match(inventory, /retired topic maps in `topics\/`: 1/);
+  assert.match(inventory, /HTML files in the library: 1/);
+  assert.match(inventory, /retired workflows: `workflows\/enforce\.md`/);
+  assert.match(inventory, /files outside the layout: `design-evidence\/`, `index\.html`, `records\/nested\/`, `source-history\.md`, `topics\/`/);
+  assert.deepEqual(snapshot(cwd), before);
 });
 
 test("check reports broken links, duplicate IDs, invalid records, orphans and call cycles", t => {
@@ -559,17 +608,16 @@ test("check reports broken links, duplicate IDs, invalid records, orphans and ca
   const library = addReadingListGraph(cwd);
   writeFiles(library, [
     ["workflows/unused.md", "# Orphan procedure\n"],
-    ["topics/unused.md", "# Unindexed topic\n"],
     ["records/bad-copy.md", "# DES-001\n\n**approved** · Pending extension.\n"],
     ["records/no-status.md", "# PEN-003\n\nPending.\n"]
   ]);
-  fs.appendFileSync(path.join(library, "records/DES-001.md"), "\nSee [gone](no-file.md) and [earlier scope](LST-001.md#no-such-scope).\n");
+  fs.appendFileSync(path.join(library, "records/DES-001.md"), "\n- See: [gone](no-file.md) and [earlier scope](LST-001.md#no-such-scope).\n");
   fs.appendFileSync(path.join(library, "workflows/record.md"), "\nRun [change](change.md).\n");
   const before = snapshot(cwd);
   const result = invoke(["check", "--cwd", cwd]);
   assert.equal(result.status, 1);
   for (const diagnostic of ["broken link no-file.md", "broken link LST-001.md#no-such-scope",
-    "Duplicate ID DES-001", "no-status.md needs an ID heading", "Unindexed record", "Unreachable topic",
+    "Duplicate ID DES-001", "no-status.md needs an ID heading", "Unindexed record",
     "Workflow call cycle", "Unreachable workflow"]) assert.ok(result.stderr.includes(diagnostic), diagnostic);
   assert.deepEqual(snapshot(cwd), before);
 });
@@ -587,20 +635,18 @@ test("incomplete migrations cannot pass the graph check at a current marker", t 
   assert.match(invoke(["check", "--cwd", cwd]).stderr, /AGENTS.md must route/);
 });
 
-test("checks migrated bookmarks and rebased evidence, allowing contextual links back to a procedure section", t => {
+test("checks links to project evidence, allowing contextual links back to a procedure section", t => {
   const cwd = installGraph(t);
   const library = addReadingListGraph(cwd);
-  writeFiles(library, [["notes/reader feedback.md", "# Usability\n\n## Click targets\n"]]);
+  writeFiles(cwd, [["docs/reader feedback.md", "# Usability\n\n## Click targets\n"]]);
   fs.appendFileSync(path.join(library, "records/DES-001.md"), [
-    "",
-    "See the [usability note](<../notes/reader feedback.md#click-targets>).",
-    "The [old bookmark](../DECISIONS.md#des-001) still locates the card decision.",
-    "Example syntax: `[unwritten](no-such-file.md)`.",
+    "- See: the [usability note](<../../../../docs/reader feedback.md#click-targets>).",
+    "- Check: example syntax `[unwritten](no-such-file.md)` is not a link.",
     ""
   ].join("\n"));
   fs.appendFileSync(path.join(library, "workflows/change.md"), "\nConsult [local tests](../SKILL.md#project-practice) for the check command.\n");
   assert.match(run(["check", "--cwd", cwd]), /Decision graph OK/);
-  fs.writeFileSync(path.join(library, "notes/reader feedback.md"), "# Usability\n");
+  fs.writeFileSync(path.join(cwd, "docs/reader feedback.md"), "# Usability\n");
   const result = invoke(["check", "--cwd", cwd]);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /reader feedback\.md#click-targets/);

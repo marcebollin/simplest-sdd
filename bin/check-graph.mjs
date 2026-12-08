@@ -3,7 +3,20 @@ import path from "node:path";
 import { skillFiles } from "../prompts/render.mjs";
 
 const isFile = file => fs.statSync(file, { throwIfNoEntry: false })?.isFile();
-const recordHeading = /^(#{1,6})[ \t]+(\S[^\n]*)\n(?:[ \t]*\n)*\*\*(?:proposed|approved|active|superseded|retired)\*\*[ \t]+\S/gm;
+const statuses = new Set(["approved", "active"]);
+const retiredWorkflows = ["workflows/business.md", "workflows/design.md", "workflows/enforce.md"];
+// A record starts with its ID heading, then a bold status and the rule.
+const recordStart = /^#[ \t]+(\S[^\n]*)\n(?:[ \t]*\n)*\*\*([a-z]+)\*\*[ \t]+\S/;
+const recordBody = /^#{1,6}[ \t]+\S[^\n]*\n(?:[ \t]*\n)*\*\*[a-z]+\*\*[ \t]+\S/gm;
+// Flat 0.20-0.21 files kept each decision body under its heading in the index.
+const flatBody = /^#{1,6}[ \t]+\S[^\n]*\n(?:[ \t]*\n)*\*\*(?:proposed|approved|active|superseded|retired)\*\*[ \t]+\S/gm;
+const htmlTag = new RegExp(`<\\/?(?:${[
+  "a", "abbr", "article", "aside", "b", "blockquote", "br", "button", "center", "cite", "code", "dd", "del",
+  "details", "div", "dl", "dt", "em", "figcaption", "figure", "font", "footer", "form", "h[1-6]", "header",
+  "hr", "i", "iframe", "img", "input", "ins", "kbd", "label", "li", "main", "mark", "nav", "ol", "p",
+  "picture", "pre", "q", "s", "script", "section", "select", "small", "source", "span", "strong", "style",
+  "sub", "summary", "sup", "svg", "table", "tbody", "td", "textarea", "th", "thead", "tr", "u", "ul", "video"
+].join("|")})(?=[\\s/>])[^<>]*>`, "i");
 
 function decodeLink(part) {
   try {
@@ -46,6 +59,12 @@ function markdownLinks(prose, file) {
   return links;
 }
 
+// Records are read by agents, so the library holds Markdown only.
+function findHtml(prose) {
+  const text = prose.replace(/(`+)[^\n]*?\1/g, "").replace(/\]\(\s*<[^>\n]*>/g, "](");
+  return htmlTag.exec(text)?.[0];
+}
+
 // Only routes under a domain heading can be discovered by a domain-specific lookup.
 function indexRoutes(prose, file, errors) {
   const domains = new Set();
@@ -80,10 +99,29 @@ function markdownFiles(directory) {
   const files = [];
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...markdownFiles(file));
-    else if (/\.md$/i.test(entry.name) && (entry.isFile() || entry.isSymbolicLink())) files.push(file);
+    if (/\.md$/i.test(entry.name) && (entry.isFile() || entry.isSymbolicLink())) files.push(file);
   }
   return files;
+}
+
+// The library is SKILL.md, DECISIONS.md, workflows/*.md and records/*.md. Dotfiles are ignored.
+export function outsideLayout(library) {
+  const extra = [];
+  const allowed = (relative, isDirectory) => isDirectory
+    ? ["workflows", "records"].includes(relative)
+    : ["SKILL.md", "DECISIONS.md"].includes(relative) || /^(?:workflows|records)\/[^/]+\.md$/i.test(relative);
+  function walk(directory) {
+    if (!fs.lstatSync(directory, { throwIfNoEntry: false })?.isDirectory()) return;
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      if (entry.name.startsWith(".")) continue;
+      const file = path.join(directory, entry.name);
+      const relative = path.relative(library, file).split(path.sep).join("/");
+      if (entry.isDirectory() && allowed(relative, true)) walk(file);
+      else if (!allowed(relative, entry.isDirectory())) extra.push(relative + (entry.isDirectory() ? "/" : ""));
+    }
+  }
+  walk(library);
+  return extra.sort();
 }
 
 export function checkGraph(project) {
@@ -92,9 +130,8 @@ export function checkGraph(project) {
   const index = path.join(library, "DECISIONS.md");
   const guide = path.join(project, "AGENTS.md");
   const workflows = markdownFiles(path.join(library, "workflows"));
-  const topics = markdownFiles(path.join(library, "topics"));
   const records = markdownFiles(path.join(library, "records"));
-  const files = new Set([skill, ...workflows, ...topics, ...records]);
+  const files = new Set([skill, ...workflows, ...records]);
   if (fs.lstatSync(index, { throwIfNoEntry: false })) files.add(index);
 
   const errors = [];
@@ -107,9 +144,15 @@ export function checkGraph(project) {
   for (const name of skillFiles) {
     if (!documents.has(path.join(library, name))) errors.push(`Missing required skill file: ${name}`);
   }
-  const entryCalls = (documents.get(skill)?.links ?? []).filter(link => !link.fragment).map(link => link.target);
-  for (const name of ["workflows/business.md", "workflows/design.md"]) {
-    if (!entryCalls.includes(path.join(library, name))) errors.push(`SKILL.md must route directly to ${name}`);
+  for (const name of retiredWorkflows) {
+    if (fs.lstatSync(path.join(library, name), { throwIfNoEntry: false })) errors.push(`Retired workflow: ${name}`);
+  }
+  for (const relative of outsideLayout(library)) {
+    errors.push(`Outside the library layout: ${relative}`);
+  }
+  for (const [file, document] of documents) {
+    const tag = findHtml(document.prose);
+    if (tag) errors.push(`${local(file)}: remove HTML ${tag}`);
   }
   const entryLinks = isFile(guide) ? readMarkdown(guide).links.filter(link => link.target === skill) : [];
   if (!entryLinks.length) {
@@ -152,33 +195,32 @@ export function checkGraph(project) {
     if (!visited.has(file)) errors.push(`Unreachable workflow: ${local(file)}`);
   }
 
-  const targets = file => (documents.get(file)?.links ?? []).map(link => link.target);
   const routes = documents.has(index) ? indexRoutes(documents.get(index).prose, index, errors) : new Set();
   if (documents.has(index)) {
-    if (!targets(skill).includes(index)) errors.push("SKILL.md must link to the decision index");
-    if (!records.length || [...documents.get(index).prose.matchAll(recordHeading)].length) {
+    if (!(documents.get(skill)?.links ?? []).some(link => link.target === index)) {
+      errors.push("SKILL.md must link to the decision index");
+    }
+    if (!records.length || [...documents.get(index).prose.matchAll(flatBody)].length) {
       errors.push("DECISIONS.md must index separate records. Migrate any flat decision bodies.");
     }
-  } else if (records.length || topics.length) {
+  } else if (records.length) {
     errors.push("Missing decision index: DECISIONS.md");
-  }
-  const indexed = new Set(routes);
-  for (const file of topics) {
-    if (!routes.has(file)) errors.push(`Unreachable topic: ${local(file)}`);
-    else for (const target of targets(file)) indexed.add(target);
   }
   const owners = new Map();
   for (const file of records) {
-    if (!indexed.has(file)) errors.push(`Unindexed record: ${local(file)}`);
-    const matches = [...(documents.get(file)?.prose.trimStart() ?? "").matchAll(recordHeading)];
-    const [record] = matches;
-    if (matches.length !== 1 || record.index !== 0 || record[1] !== "#") {
+    if (!routes.has(file)) errors.push(`Unindexed record: ${local(file)}`);
+    const prose = documents.get(file)?.prose.trimStart() ?? "";
+    const record = recordStart.exec(prose);
+    if (!record || [...prose.matchAll(recordBody)].length !== 1) {
       errors.push(`${local(file)} needs an ID heading, status and rule`);
       continue;
     }
-    const id = record[2].trim().toLowerCase();
-    if (owners.has(id)) errors.push(`Duplicate ID ${record[2]}: ${local(owners.get(id))} and ${local(file)}`);
+    if (!statuses.has(record[2])) {
+      errors.push(`${local(file)}: status must be approved or active, not ${record[2]}`);
+    }
+    const id = record[1].trim().toLowerCase();
+    if (owners.has(id)) errors.push(`Duplicate ID ${record[1].trim()}: ${local(owners.get(id))} and ${local(file)}`);
     owners.set(id, file);
   }
-  return { errors, records: records.length, topics: topics.length, workflows: workflows.length };
+  return { errors, records: records.length, workflows: workflows.length };
 }

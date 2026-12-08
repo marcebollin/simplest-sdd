@@ -23,7 +23,7 @@ type Annotation = {
 
 const contractAnnotations: Record<string, Annotation> = {
   "The Workflow Contract": {
-    explanation: "Installation and migration share one contract. It defines the local skill and the linked Business and Design sections of the decision index.",
+    explanation: "Installation and migration share one contract. It defines a small local skill and decision records written for the agent, listed under Business and Design.",
     tone: "indigo",
     reference: {
       label: "OpenAI: Rethinking skills and prompts for GPT-6 Astra",
@@ -42,36 +42,24 @@ const contractAnnotations: Record<string, Annotation> = {
     reference: skillSources.theoLakebed
   },
   "Library Layout": {
-    explanation: "The skill loads the procedure for the request. The first lasting decision creates an index with Business and Design sections and one record. Topic maps can group routes as the library grows.",
+    explanation: "Four instruction files, one index line per decision and one short record per rule. Nothing else: no HTML, topic maps or evidence pages.",
     tone: "teal"
   },
   "`SKILL.md`": {
-    explanation: "The skill captures a settled rule during a conversation, finds existing decisions by ID, and checks shared consumers before changing product behavior.",
+    explanation: "Separates Business promises from Design choices, finds existing decisions by ID or term, and picks the action. A settled rule in conversation is recorded in the same turn.",
     tone: "violet",
     reference: skillSources.grillWithDocs
-  },
-  "`workflows/business.md`": {
-    explanation: "Open the Business section for promises to users, eligibility and exceptions. A project lint or behavioral test can check the rule, including a check shared with a Design record.",
-    tone: "indigo"
-  },
-  "`workflows/design.md`": {
-    explanation: "Open the Design section for shared components, tokens and interaction patterns. The record links the choice to the lint rule, test or review that verifies it.",
-    tone: "teal"
   },
   "`workflows/design-lint.md`": {
     explanation: "When a compatible project opts in during installation, update or later in conversation, this procedure configures Outtrue and reports findings grouped by rule.",
     tone: "green"
   },
-  "`workflows/enforce.md`": {
-    explanation: "Turn a repeatable Business or Design decision into an executable check. The handoff illustrates each newly enabled or authored lint rule with a passing and a violating case.",
-    tone: "teal"
-  },
   "`workflows/change.md`": {
-    explanation: "An implementation request checks the affected callers and verifies the change. A lasting change to a rule also opens the recording procedure.",
+    explanation: "An implementation request checks the affected callers, verifies the change and turns a repeatable Business or Design rule into a lint rule or test. A lasting change also opens the recording procedure.",
     tone: "blue"
   },
   "`workflows/record.md`": {
-    explanation: "An agreement updates the record for its ID. The agent keeps approved and shipped scope distinct, updates the index and checks the graph.",
+    explanation: "An agreement updates the record for its ID: status, rule and optional why, scope, check and related IDs. Git keeps the history. The agent updates the index and checks the graph.",
     tone: "green"
   },
   "Design Lint Adoption": {
@@ -128,40 +116,36 @@ const updateAnnotations: Record<string, Annotation> = {
     tone: "rose"
   },
   "Inspect The Installation": {
-    explanation: "Checks for existing audience guidance before filling a gap, even at the current version. A partial conversion reuses existing IDs and checks for leftover generated files.",
+    explanation: "Inventories every decision source and file in the library, checks for existing audience guidance and resolves the design-lint choice. A compliant installation stops here.",
     tone: "blue"
   },
   "Replace The Workflow Instructions": {
-    explanation: "Carries forward local practice and TDD while replacing generated instructions with the resolver, Business and Design guidance, and the shared change and recording procedures.",
+    explanation: "Carries forward local practice and TDD while replacing generated instructions with the smaller skill and its change, recording and design-lint procedures.",
     tone: "violet"
   },
   "Convert The Library": {
-    explanation: "The agent maps each source decision to its own record before turning the flat file into the index or retiring older originals.",
+    explanation: "Every library, from 0.24 graphs to older HTML pages, converts into the same terse records and one-line index.",
     tone: "amber"
   },
-  "Route an Existing Decision Graph": {
-    explanation: "For a 0.22 library, the agent sorts existing routes into Business and Design. Each decision keeps its file, stable ID and bookmarks.",
-    tone: "teal"
-  },
-  "Harvest Business and Design Decisions": {
-    explanation: "Older sources can contain both promises to users and shared design choices. Each decision keeps its scope and history, and incoming links lead to its new record.",
+  "Rewrite Each Rule As A Record": {
+    explanation: "Each rule keeps its ID and everything an agent needs to apply it. Dates, approval stories and verification logs stay in Git. A partner’s CSV contract belongs in a record, while the choice of CSV writer belongs in code.",
     tone: "green",
     reference: {
       label: "OpenSpec",
       url: "https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md",
-      explanation: "OpenSpec distinguishes current behavior from proposed changes. That distinction informed the statuses on decision records."
+      explanation: "OpenSpec distinguishes current behavior from proposed changes. That distinction informed the approved and active statuses on decision records."
     }
   },
-  "Drop The Technical Layer": {
-    explanation: "The product promise survives the conversion. A partner’s CSV contract belongs in the library, while the choice of CSV writer belongs in code.",
+  "Rebuild The Index": {
+    explanation: "Topic maps, introductions and bookmark anchors give way to one line per record under Business and Design. Project links point straight at the records.",
+    tone: "teal"
+  },
+  "Remove HTML And Obsolete Files": {
+    explanation: "The agent deletes HTML, evidence pages and retired workflows once each rule is accounted for. Git keeps clean originals, and uncommitted ones are archived first.",
     tone: "rose"
   },
-  "Retire The Legacy Files": {
-    explanation: "The agent discards obsolete generated reports, even in older framework backups. It verifies converted decisions and saves uncommitted source documents before retiring the old pages.",
-    tone: "amber"
-  },
   "Validate": {
-    explanation: "Checks each source decision against its record and verifies the graph. It also verifies links, project policy, and recovery of uncommitted work before the marker advances.",
+    explanation: "Checks each source decision against its record and runs the graph check, which rejects HTML and files outside the layout, before the marker advances.",
     tone: "lime"
   }
 };
@@ -272,7 +256,7 @@ const promptDefinitions = [
     id: "update",
     tabLabel: "Update",
     actionLabel: "migration",
-    summary: "Keeps existing Business and Design records and converts older libraries. It honors the project’s design-lint choice and offers optional setup on compatible projects where the choice is open.",
+    summary: "Rewrites existing decisions into short records for the agent and removes HTML, topic maps and other pages kept for human reading. It honors the project’s design-lint choice.",
     instruction: "Run npx simplest-sdd@latest update and follow the instructions",
     rawUrl: "/update-prompt.txt",
     githubUrl: "https://github.com/marcebollin/simplest-sdd/blob/main/prompts/update.md",

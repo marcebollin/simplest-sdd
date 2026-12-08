@@ -1,6 +1,6 @@
 {
   "name": "simplest-sdd",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "description": "A compact library of business and design-system decisions for coding agents: locate what a change touches, reuse before building, and ask only what matters.",
   "repository": {
     "type": "git",

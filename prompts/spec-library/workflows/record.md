@@ -1,9 +1,22 @@
-# Record a business or design decision
+# Record a decision
 
-Use the agreement, its Business or Design scope, the lookup result and any delivery evidence to update one canonical record per lasting rule. Keep the installed schema marker intact.
+Records are read by agents. Keep one record per lasting rule, terse and current. Keep the installed schema marker intact.
 
-1. Amend a compatible rule under its existing ID. A reversal gets a new ID. Allocate a stable, unused ID for a distinct rule. If the intended policy is unclear, ask about the material difference. Honor the scope of a one-off request or a brainstorming session.
-2. Write `records/<ID>.md` with an ID-only first heading such as `# EXP-014`. If an inherited ID cannot be a portable filename, use a unique safe filename and keep the exact ID in the heading. Start the next paragraph with the bold status and a sentence stating the rule. Include scope, known reason, exact exceptions, affected consumers, confirmation and change history where available. Link to a related record with a reason to open it, for example `When changing the time label, apply the article and video rules in [LST-001](LST-001.md).`
-3. Use `proposed` for an explicit proposal, `approved` for a confirmed rule awaiting delivery and `active` for confirmed, shipped behavior. Keep an approved extension distinguishable from the shipped scope. When a reversal takes effect, mark the predecessor `superseded` and link the successor. Use `retired` when a rule ends. Preserve IDs, reasons and evidence across these changes.
-4. With the first rule, create `DECISIONS.md` beside the entrypoint and link it from the entrypoint's lookup step. Keep two level-two headings, `## Business` and `## Design`, even when one has no entries. Under the relevant heading, describe when to open the record. For an agreement that genuinely governs both domains, link the same record from both sections. If the business promise and visual rule can change independently, keep one record for each and connect them with contextual links. For Business, Design or both, [identify the check for this decision](enforce.md). Record its rule ID, command or review criterion and whether it has been verified. Use any standing rule-maintenance choice from Project practice and reuse enforcement evidence from implementation. For design decisions, also retain the design-system source. Keep the rule, status and history in the record. When scanning unrelated areas would crowd the index, move a group of routes within that section into `topics/<area>.md` and link that map from the index with its trigger. Keep maps one level deep. Use ordinary inline relative Markdown links between files. Preserve established anchors when moving a route.
-5. From the project root run `npx simplest-sdd@{{packageVersion}} check` with the same CLI version used to install this workflow. It checks the saved graph. Repair reported paths, IDs or routes and rerun. If the check cannot complete, report the gap. Cite the saved node and ID, or cite the existing record if it already captures the agreement.
+1. Amend the existing record when its rule changes. Allocate a new stable ID only for a distinct rule. If the intended policy is unclear, ask about the difference that matters.
+2. Write `records/<ID>.md` in this format and nothing more:
+
+~~~markdown
+# EXP-014
+
+**active** Partner CSV exports keep their column order.
+
+- Why: partner spreadsheets read columns by position.
+- Scope: `exportPartnerCsv` and the partner download. Not the admin export.
+- Check: `pnpm test src/export.test.ts`
+- See: [LST-001](LST-001.md) when changing labels.
+~~~
+
+   The status is `approved` until the behavior ships, then `active`. Each bullet is optional. A Design record names the canonical token or component and its consumers in Scope. Leave out dates, approvals, transcripts, verification logs, history, HTML and images. Git keeps the history. When a rule ends, delete its record, its index line and links to it.
+3. List the record in `DECISIONS.md` on one line under `## Business`, `## Design`, or both: `- [EXP-014](records/EXP-014.md) partner CSV column order`. The first record creates the index with both headings. Link it from the lookup step in `SKILL.md`. Nothing else goes in the index.
+4. If Project practice authorizes lint-rule maintenance for the domain, add or update the rule's check in this session. Otherwise write the intended check in `Check` and mark it unverified.
+5. From the project root, run `npx simplest-sdd@{{packageVersion}} check`. Fix reported problems and rerun. Cite the record ID in the reply.

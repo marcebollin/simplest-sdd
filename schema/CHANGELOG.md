@@ -2,6 +2,13 @@
 
 This changelog tracks the installed simplest-sdd schema. Workflow releases advance the schema version; CLI-only releases may leave it unchanged.
 
+## 0.25.0 - 2026-12-08
+
+- Decisions are written for agents. People consult a decision by asking the agent. A record is an ID heading, an `approved` or `active` status with the rule, and optional `Why`, `Scope`, `Check` and `See` lines. Dates, approval stories, verification logs and history stay in Git.
+- `DECISIONS.md` lists one line per record under Business and Design. Topic maps, bookmark anchors and other HTML are gone. A rule that ends loses its record instead of becoming `superseded` or `retired`.
+- The skill shrinks to `SKILL.md` with the change, record and optional design-lint workflows. The Business, Design and enforce workflows fold into them. Lint setup reports results by rule in text, with no visual examples.
+- Update rewrites existing records into this format, folds topic maps into the index and deletes HTML files, evidence and source-history pages and the retired workflows. The graph check rejects anything outside the layout.
+
 ## 0.24.0 - 2026-11-30
 
 - Init and update discover design linting in the consuming project alongside TDD. They offer Outtrue where appropriate, perform accepted setup and reuse the saved choice and local command across sessions.

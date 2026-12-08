@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { assembleContract, renderPrompt } from "../prompts/render.mjs";
-import { checkGraph } from "./check-graph.mjs";
+import { checkGraph, outsideLayout } from "./check-graph.mjs";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = readJson(path.join(packageRoot, "package.json"));
@@ -44,9 +44,9 @@ function main() {
   const cwd = path.resolve(parsed.cwd || process.cwd());
   if (parsed.command === "check") {
     try {
-      const { errors, records, topics, workflows } = checkGraph(cwd);
+      const { errors, records, workflows } = checkGraph(cwd);
       if (errors.length) fail(errors.join("\n"));
-      const counts = [[records, "record"], [topics, "topic map"], [workflows, "workflow"]]
+      const counts = [[records, "record"], [workflows, "workflow"]]
         .map(([count, label]) => `${count} ${label}${count === 1 ? "" : "s"}`);
       print(`Decision graph OK: ${counts.join(", ")}.`);
     } catch (error) {
@@ -164,6 +164,9 @@ function inspectLibrary(cwd, source) {
     decisions: describePath(path.join(library, "DECISIONS.md")),
     records: countDocuments(path.join(library, "records"), /\.md$/i),
     topics: countDocuments(path.join(library, "topics"), /\.md$/i),
+    html: countDocuments(library, /\.html?$/i),
+    retiredWorkflows: existing(library, ["workflows/business.md", "workflows/design.md", "workflows/enforce.md"]),
+    outsideLayout: outsideLayout(library),
     legacy: {
       map: describePath(path.join(library, "index.html")),
       decisionDocuments: countDocuments(path.join(library, "decisions"), /^(?!index\.(?:html|md)$).*\.(?:html|md)$/i),
@@ -237,7 +240,11 @@ function formatDetectedState(state) {
       `- \`${library.source}/SKILL.md\`: ${library.skill}`,
       `- decision file \`DECISIONS.md\`: ${library.decisions}`,
       `- decision records in \`records/\`: ${library.records}`,
-      `- topic maps in \`topics/\`: ${library.topics}`,
+      `- retired topic maps in \`topics/\`: ${library.topics}`,
+      `- HTML files in the library: ${library.html}`,
+      `- retired workflows: ${listOrNone(library.retiredWorkflows)}`,
+      `- files outside the layout: ${listOrNone(library.outsideLayout.slice(0, 20))}${
+        library.outsideLayout.length > 20 ? ` and ${library.outsideLayout.length - 20} more` : ""}`,
       `- legacy decision map (\`index.html\`): ${legacy.map}`,
       `- legacy documents in \`decisions/\`: ${legacy.decisionDocuments}`,
       `- legacy feature documents in \`specs/\`: ${legacy.business} business, ${legacy.technical} technical, ${legacy.plan} plan`,

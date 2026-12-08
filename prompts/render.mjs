@@ -1,4 +1,4 @@
-export const skillFiles = ["SKILL.md", "workflows/business.md", "workflows/design.md", "workflows/design-lint.md", "workflows/enforce.md", "workflows/change.md", "workflows/record.md"];
+export const skillFiles = ["SKILL.md", "workflows/change.md", "workflows/record.md", "workflows/design-lint.md"];
 
 // Both the CLI and the static prompts deliver the complete, offline-readable templates.
 export function assembleContract(contract, readSkillFile) {
