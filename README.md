@@ -6,7 +6,7 @@ The decisions are written for agents. You don't need to read the files. When you
 
 ## How it works
 
-Before a feature or fix, the agent searches `DECISIONS.md`, opens the records that match the request and checks the actual consumers in code. A second site that needs a compact item card can extend the existing card when both sites share the same rule.
+Before a feature or fix, the agent follows a known decision ID or searches `DECISIONS.md` for matching lines. When those lines are inconclusive, it searches `records/` for candidate filenames. It opens the relevant records, follows related links when the task calls for them and checks the actual consumers in code. A second site that needs a compact item card can extend the existing card when both sites share the same rule.
 
 **Business** holds product promises, such as which items qualify for a time estimate. **Design** holds shared design-system choices about tokens, components, composition, accessibility and interaction. A change can involve both. A record that governs both is listed in both sections.
 

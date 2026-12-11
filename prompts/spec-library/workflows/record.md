@@ -17,6 +17,6 @@ Records are read by agents. Keep one record per lasting rule, terse and current.
 ~~~
 
    The status is `approved` until the behavior ships, then `active`. Each bullet is optional. A Design record names the canonical token or component and its consumers in Scope. Leave out dates, approvals, transcripts, verification logs, history, HTML and images. Git keeps the history. When a rule ends, delete its record, its index line and links to it.
-3. List the record in `DECISIONS.md` on one line under `## Business`, `## Design`, or both: `- [EXP-014](records/EXP-014.md) partner CSV column order`. The first record creates the index with both headings. Link it from the lookup step in `SKILL.md`. Nothing else goes in the index.
+3. List the record in `DECISIONS.md` on one line under `## Business`, `## Design`, or both. Use terms an agent will search for, including the affected surface or code symbol where useful. For example, `- [EXP-014](records/EXP-014.md) exportPartnerCsv column order`. The first record creates the index with both headings. Link it from the lookup step in `SKILL.md`. Nothing else goes in the index.
 4. If Project practice authorizes lint-rule maintenance for the domain, add or update the rule's check in this session. Otherwise write the intended check in `Check` and mark it unverified.
 5. From the project root, run `npx simplest-sdd@{{packageVersion}} check`. Fix reported problems and rerun. Cite the record ID in the reply.

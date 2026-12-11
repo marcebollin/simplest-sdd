@@ -38,7 +38,7 @@ Nothing else belongs in the library: no HTML, topic maps, images, evidence pages
 
 ### Project Practice
 
-Replace the sentence under Project practice with what you found. When the project uses TDD, start with a failing behavioral test, make it pass, then refactor with the tests green. Keep command flags, prerequisites and existing testing skills. Preserve another defined approach or an intentional test-free policy. With no policy, list the available checks. Keep each project rule in one place.
+Replace the sentence under Project practice with what you found. Keep short guidance in the entrypoint and link to longer project procedures with a cue for when to read each one. When the project uses TDD, start with a failing behavioral test, make it pass, then refactor with the tests green. Keep command flags, prerequisites and existing testing skills. Preserve another defined approach or an intentional test-free policy. With no policy, list the available checks. Keep each project rule in one place.
 
 ### Design Lint Adoption
 

@@ -20,7 +20,7 @@ Check the communication guidance reachable from `AGENTS.md`, under any heading. 
 
 Apply **Design Lint Adoption**. Honor an explicit choice in this request or a saved one, including an opt-out.
 
-At a current marker, inspect the actual layout too. If the audience guidance is in place, the design-lint choice is resolved and `npx simplest-sdd@{{packageVersion}} check` passes, validate and stop. Do not rewrite compliant files.
+At a current marker, inspect the actual layout too. If the audience guidance is in place, the design-lint choice is resolved and `npx simplest-sdd@{{packageVersion}} check` passes, compare the installed lookup and action routing with the shared contract below. If needed, refresh only that guidance in `SKILL.md` and rerun the check. Preserve local terms, Project practice, frontmatter and invocation settings. Then validate and stop. Do not rewrite compliant files.
 
 ## Convert The Library
 
@@ -35,7 +35,7 @@ Give each distinct lasting rule one record in the `workflows/record.md` format, 
 
 ### Rebuild The Index
 
-Rewrite `DECISIONS.md` as `## Business` and `## Design` with one line per record, `- [ID](records/ID.md) keywords`. Classify by what the rule decides, not by ID prefix or channel. List a record that governs both domains in both sections. Fold topic-map routes into the index and delete `topics/`. Remove introductions, bookmark sections and HTML anchors. Leave an empty library without an index.
+Rewrite `DECISIONS.md` as `## Business` and `## Design` with one line per record, `- [ID](records/ID.md) keywords`. Use searchable terms from the affected surface or code where useful. Classify by what the rule decides, not by ID prefix or channel. List a record that governs both domains in both sections. Fold topic-map routes into the index and delete `topics/`. Remove introductions, bookmark sections and HTML anchors. Leave an empty library without an index.
 
 Rewrite active links from the project and both skill locations to the record paths, relative to the referring file. For example, `DECISIONS.md#exp-014` and `decisions/exports.html#EXP-014` become `records/EXP-014.md`. Point links to a removed topic map or area page at `DECISIONS.md`. In moved bodies, turn same-file anchors into links to the matching record and rebase links to project evidence. Do not keep bookmark anchors.
 

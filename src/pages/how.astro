@@ -46,7 +46,7 @@ const contractAnnotations: Record<string, Annotation> = {
     tone: "teal"
   },
   "`SKILL.md`": {
-    explanation: "Separates Business promises from Design choices, finds existing decisions by ID or term, and picks the action. A settled rule in conversation is recorded in the same turn.",
+    explanation: "Opens a known decision by ID or searches the index for matching lines. If the index is inconclusive, it searches for candidate filenames and opens only the records relevant to the request. A settled rule in conversation is recorded in the same turn.",
     tone: "violet",
     reference: skillSources.grillWithDocs
   },
