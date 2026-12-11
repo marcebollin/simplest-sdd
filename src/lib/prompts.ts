@@ -4,7 +4,6 @@ import removeRaw from "../../prompts/remove.md?raw";
 import updateRaw from "../../prompts/update.md?raw";
 import { assembleContract, renderPrompt } from "../../prompts/render.mjs";
 import schema from "../../schema/versions.json";
-import packageInfo from "../../package.json";
 
 const skillSources = import.meta.glob<string>("../../prompts/spec-library/**/*.md", {
   query: "?raw", import: "default", eager: true
@@ -14,7 +13,7 @@ const contract = assembleContract(contractRaw, (file: string) => skillSources[`.
 // The static site has no target repository from which to gather an inventory.
 const values = {
   schemaVersion: schema.currentSchemaVersion,
-  packageVersion: packageInfo.version,
+  packageVersion: "latest",
   detectedState: "Inspect the installed files in the target repository.",
   versionHistory: "Earlier and unversioned installations can migrate directly under the instructions below."
 };
