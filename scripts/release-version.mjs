@@ -21,4 +21,7 @@ if (git("rev-list", "-n", "1", previousTag) === git("rev-parse", "HEAD")) {
   const version = difference > 0 ? packageInfo.version : `${previous[0]}.${previous[1]}.${previous[2] + 1}`;
   console.log(`v${version}`);
   console.log(previousTag);
+} else if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+  // A manual retry can use repaired release tooling with unchanged package files.
+  console.log(previousTag);
 }

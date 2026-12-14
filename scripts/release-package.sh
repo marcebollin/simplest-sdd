@@ -26,7 +26,9 @@ npm test
 
 release_dir=$(mktemp -d)
 trap 'rm -rf "$release_dir"' EXIT
-archive=$(npm pack --ignore-scripts --pack-destination "$release_dir" --silent)
+packed=$(npm pack --ignore-scripts --pack-destination "$release_dir" --json)
+archive=$(jq -er '.[0].filename' <<< "$packed")
+integrity=$(jq -er '.[0].integrity' <<< "$packed")
 tar -xzf "$release_dir/$archive" -C "$release_dir"
 cli="$release_dir/package/bin/simplest-sdd.mjs"
 test "$(node "$cli" --version)" = "$version"
@@ -51,12 +53,21 @@ registry_field() {
 }
 
 public_registry=https://registry.npmjs.org
-published_commit=$(registry_field "simplest-sdd@$version" gitHead "$public_registry")
-if [[ -z "$published_commit" ]]; then
+published_version=$(registry_field "simplest-sdd@$version" version "$public_registry")
+if [[ -z "$published_version" ]]; then
   npm publish --ignore-scripts --access public --registry "$public_registry"
-elif [[ "$published_commit" != "$(git rev-parse HEAD)" ]]; then
-  echo "npm already associates $version with a different commit." >&2
-  exit 1
+else
+  # npm can omit gitHead for a publish from a linked worktree.
+  published_commit=$(registry_field "simplest-sdd@$version" gitHead "$public_registry")
+  published_integrity=$(registry_field "simplest-sdd@$version" dist.integrity "$public_registry")
+  if [[ -n "$published_commit" && "$published_commit" != "$(git rev-parse "$tag^{commit}")" ]]; then
+    echo "npm already associates $version with a different commit." >&2
+    exit 1
+  fi
+  if [[ "$published_integrity" != "$integrity" ]]; then
+    echo "npm already has different package contents for $version." >&2
+    exit 1
+  fi
 fi
 
 github_registry=https://npm.pkg.github.com
