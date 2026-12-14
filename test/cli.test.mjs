@@ -152,17 +152,30 @@ test("init and the installed workflow allow clear requests to proceed without a 
   }
 });
 
-test("install and update both supply reuse guidance, TDD and the opt-in modes", (t) => {
+test("install and update both supply reuse guidance and the opt-in modes", (t) => {
   for (const command of ["init", "update"]) {
     const output = run([command, "--cwd", project(t)]);
     const guidance = output.slice(output.indexOf("## Product decisions and reuse"), output.indexOf("### Library Layout"));
     assert.match(guidance, /Extend before you build/);
     assert.match(guidance, /existing users/);
-    assert.match(output, /failing behavioral test, make it pass, then refactor/);
-    assert.match(output, /intentional test-free/);
     assert.match(output, /invocation policy/);
     for (const request of ["Grill me.", "Why does it work this way?", "Review reuse."]) {
       assert.ok(output.includes(`**"${request}"**`), request);
+    }
+  }
+});
+
+test("new and upgraded projects get focused checks without a prescribed test order", t => {
+  for (const [command, version] of [["init"], ["update", "0.25.0"], ["update", versions.currentSchemaVersion]]) {
+    const output = run([command, "--cwd", project(t, version)]);
+    const change = output.split("### `workflows/change.md`")[1].split("\n```\n")[0];
+    assert.match(change, /regression/i);
+    assert.match(change, /existing (?:test|check)/i);
+    assert.match(change, /observable (?:behavior|result)/i);
+    assert.match(output, /intentional test-free/);
+    assert.doesNotMatch(output, /\bTDD\b|test[- ]first|red.?green|agree (?:on )?(?:public )?seams|failing behavioral test/i);
+    if (command === "update") {
+      assert.match(output.slice(0, output.indexOf("validate and stop")), /workflows\/change\.md/);
     }
   }
 });
@@ -242,7 +255,7 @@ test("update sees both sides of a partial 0.19 conversion and skips recovery cop
     ["index.html", '<a href="decisions/lists.html#DES-001">Shared card</a>'],
     ["decisions/lists.html", '<article id="DES-001" data-status="active">Shared card</article>'],
     ["references/decisions.md", "# Decision records\n"],
-    ["references/testing.md", "Use TDD with npm test.\n"],
+    ["references/testing.md", "Use npm test.\n"],
     ["archive/decisions/old.html", "Historical only.\n"]
   ]);
   writeFiles(cwd, [[".agents/archive/simplest-sdd/decisions/other.html", "Another original.\n"]]);
@@ -491,7 +504,7 @@ test("both domains share one enforcement step, and lint setup reports by rule wi
   const library = path.join(installGraph(t), skillHome, "workflows");
   const workflow = name => fs.readFileSync(path.join(library, name + ".md"), "utf8");
   assert.match(workflow("change"), /lint rule or behavioral test/);
-  assert.match(workflow("change"), /one passing and one failing case/);
+  assert.match(workflow("change"), /passing and failing examples/);
   assert.match(workflow("change"), /\]\(record\.md\)/);
   assert.match(workflow("record"), /lint-rule maintenance/);
   assert.match(workflow("record"), /`## Business`, `## Design`, or both/);

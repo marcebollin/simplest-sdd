@@ -2,6 +2,12 @@
 
 This changelog tracks the installed simplest-sdd schema. Workflow releases advance the schema version; CLI-only releases may leave it unchanged.
 
+## 0.26.0 - 2026-12-14
+
+- Start with the regression a test would catch. Reuse a check that already covers it. Add a focused example only for a gap that matters.
+- Init and update keep project commands and explicit local policies. Simplest SDD no longer sets an implementation order or chooses a testing skill.
+- Look up decisions by ID or a narrow search, then open relevant records. An upgrade from a valid 0.25.0 library keeps its decisions in place.
+
 ## 0.25.0 - 2026-12-08
 
 - Decisions are written for agents. People consult a decision by asking the agent. A record is an ID heading, an `approved` or `active` status with the rule, and optional `Why`, `Scope`, `Check` and `See` lines. Dates, approval stories, verification logs and history stay in Git.

@@ -20,7 +20,9 @@ Check the communication guidance reachable from `AGENTS.md`, under any heading. 
 
 Apply **Design Lint Adoption**. Honor an explicit choice in this request or a saved one, including an opt-out.
 
-At a current marker, inspect the actual layout too. If the audience guidance is in place, the design-lint choice is resolved and `npx simplest-sdd@{{packageVersion}} check` passes, compare the installed lookup and action routing with the shared contract below. If needed, refresh only that guidance in `SKILL.md` and rerun the check. Preserve local terms, Project practice, frontmatter and invocation settings. Then validate and stop. Do not rewrite compliant files.
+Compare the lookup, action routing, `workflows/change.md` and CLI version pins with the shared contract below. Remove earlier framework requirements to use a testing skill, follow a fixed test order or seek advance approval for each test. Preserve explicit project policies unless the user changes them. Leave independently installed skills in place unless removal is requested.
+
+For a current or 0.25.0 installation, check the actual layout. If the audience guidance is in place, the design-lint choice is resolved and `npx simplest-sdd@{{packageVersion}} check` passes, refresh only outdated instructions and pins. Keep compliant records, index, local terms, Project practice, frontmatter and invocation settings. Follow the recovery rules before replacing uncommitted originals. Then validate and stop. Do not rewrite compliant files.
 
 ## Convert The Library
 
@@ -62,4 +64,4 @@ Apply the shared contract to the canonical skill and the `AGENTS.md` section. Pr
 - Verify Claude compatibility, testing policy, Project practice and the design-lint choice. Confirm no active instruction recreates removed files.
 - Set and verify the `{{schemaVersion}}` marker. Repeating the update on the same inputs should produce no diff.
 
-Report each source ID and its new path, deleted records and why, where local practices landed, removed files and directories, archived originals and any unresolved item.
+Report the unchanged record count, any moved IDs and their new paths, deleted records and why, where local practices landed, removed files and directories, archived originals and any unresolved item.

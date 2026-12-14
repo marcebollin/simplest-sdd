@@ -28,4 +28,4 @@ A clear request can proceed immediately. There is no minimum number of questions
 
 ## Project practice
 
-The project's testing discipline, design-lint choice and command, and recurring workflow corrections. Consult the practices relevant to the request. To set up Outtrue when asked, [configure design lint](workflows/design-lint.md).
+The project's verification commands, design-lint choice and recurring workflow corrections. Consult the practices relevant to the request. To set up Outtrue when asked, [configure design lint](workflows/design-lint.md).

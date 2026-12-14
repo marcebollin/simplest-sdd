@@ -6,9 +6,9 @@ Install Simplest SDD schema `{{schemaVersion}}` in the current project. The CLI 
 
 Preserve the project's instructions, testing policy, configuration, skills and documents. Keep `AGENTS.md` and `.agents/skills/` canonical. If either the canonical or the Claude location already holds a Simplest SDD skill, a decision index, records or an older decision library, run `npx simplest-sdd@latest update` instead. A preserved library can be reactivated this way.
 
-## Inspect The Project And Its Testing Discipline
+## Inspect The Project And Its Checks
 
-Read the repository instructions, README and manifests, then source, CI and tests as needed, to learn the product's purpose, users and testing practice. Resolve the testing discipline from explicit project instructions first, then an installed testing skill, then the working test setup. Preserve TDD, another defined approach or an intentional test-free stance. Verify commands. If one cannot run here, keep the policy and report the gap. Installation can finish without a test runner. Resolve design checks with **Design Lint Adoption** in the contract below.
+Read the project instructions, README and manifests. Check source, CI and tests as needed to identify who uses the product, what can break and which commands verify it. Keep explicit project requirements. Verify the commands you can and report gaps. Installation can finish without a test runner. Resolve design checks with **Design Lint Adoption** below.
 
 ## Ask Only What You Need
 
@@ -25,4 +25,4 @@ Keep the existing instructions and merge unique Claude content as described in C
 - Verify the schema marker, skill frontmatter, the `AGENTS.md` route and audience brief, the regular `CLAUDE.md` import and the relative Claude skill link.
 - Confirm Project practice holds the verified testing commands, or links to them, and the design-lint choice.
 - From the project root, run `npx simplest-sdd@{{packageVersion}} check`. Fix errors and rerun. A fresh install creates no HTML or empty directories.
-- Report the installed files, testing discipline, design-lint choice and result, inferred project facts and any missing verification.
+- Report the installed files, available checks, design-lint choice and result, inferred project facts and any missing verification.

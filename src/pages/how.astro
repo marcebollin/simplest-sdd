@@ -55,7 +55,7 @@ const contractAnnotations: Record<string, Annotation> = {
     tone: "green"
   },
   "`workflows/change.md`": {
-    explanation: "An implementation request checks the affected callers, verifies the change and turns a repeatable Business or Design rule into a lint rule or test. A lasting change also opens the recording procedure.",
+    explanation: "The agent looks for a regression an existing check would miss and tests the observable result when it matters. A lasting change also opens the recording procedure.",
     tone: "blue"
   },
   "`workflows/record.md`": {
@@ -86,8 +86,8 @@ const initAnnotations: Record<string, Annotation> = {
     explanation: "Installation preserves project guidance, records confirmed business and design decisions while preserving the scope of the install request.",
     tone: "rose"
   },
-  "Inspect The Project And Its Testing Discipline": {
-    explanation: "Project practice carries the repository’s testing policy, testing skill and commands, including TDD when configured.",
+  "Inspect The Project And Its Checks": {
+    explanation: "The agent finds the checks the team already uses and verifies which commands work in this project.",
     tone: "blue"
   },
   "Ask Only What You Need": {
@@ -120,7 +120,7 @@ const updateAnnotations: Record<string, Annotation> = {
     tone: "blue"
   },
   "Replace The Workflow Instructions": {
-    explanation: "Carries forward local practice and TDD while replacing generated instructions with the smaller skill and its change, recording and design-lint procedures.",
+    explanation: "Keeps local policy and commands while refreshing the guidance on which tests to add.",
     tone: "violet"
   },
   "Convert The Library": {
@@ -246,7 +246,7 @@ const promptDefinitions = [
     id: "init",
     tabLabel: "Install",
     actionLabel: "installation",
-    summary: "Installs the skill with the project’s testing discipline and audience guidance. It discovers design checks and can configure Outtrue for a project that opts in.",
+    summary: "Installs the skill with the project’s verification commands and audience guidance. It discovers design checks and can configure Outtrue for a project that opts in.",
     instruction: "Run npx simplest-sdd@latest init and follow the instructions",
     rawUrl: "/init-prompt.txt",
     githubUrl: "https://github.com/marcebollin/simplest-sdd/blob/main/prompts/init.md",
@@ -256,7 +256,7 @@ const promptDefinitions = [
     id: "update",
     tabLabel: "Update",
     actionLabel: "migration",
-    summary: "Rewrites existing decisions into short records for the agent and removes HTML, topic maps and other pages kept for human reading. It honors the project’s design-lint choice.",
+    summary: "Refreshes decision lookup and test guidance, keeps current records in place and converts older libraries. It honors the project’s design-lint choice.",
     instruction: "Run npx simplest-sdd@latest update and follow the instructions",
     rawUrl: "/update-prompt.txt",
     githubUrl: "https://github.com/marcebollin/simplest-sdd/blob/main/prompts/update.md",

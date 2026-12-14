@@ -25,7 +25,7 @@ Each record is a few lines:
 
 The status is `approved` until the behavior ships, then `active`. A rule that ends is deleted. Dates, approvals, verification logs and history stay in Git. The library holds no HTML, bookmarks, topic maps or evidence pages.
 
-When implementing a repeatable Business or Design rule, the agent reuses or adds the smallest lint rule or behavioral test that catches a violation and names it under `Check`. It follows the project's testing discipline. In a TDD project, it starts with a failing behavioral test. A fix that restores a rule cites the existing ID.
+Before adding a test, name a regression that matters. If an existing check would catch it, use that check. Otherwise, add one focused example of what a caller can observe. For example, verify the columns a partner receives in a CSV export. The choice of CSV writer can change freely. A fix that restores a rule cites the existing ID.
 
 ## Decisions and improvements through conversation
 
@@ -71,15 +71,17 @@ Removal deactivates the skill, preserves the decisions and returns unique workin
 
 ### Optional design linting in your project
 
-During `init` and `update`, the agent discovers your testing discipline and design checks. If Outtrue fits your project (React components or Tailwind v4 classes) and the choice is open, it offers to configure it. You can opt in directly with “Run Simplest SDD init and set up Outtrue for this project.”
+During `init` and `update`, the agent discovers your verification commands and design checks. If Outtrue fits your project (React components or Tailwind v4 classes) and the choice is open, it offers to configure it. You can opt in directly with “Run Simplest SDD init and set up Outtrue for this project.”
 
 On opt-in, the agent adds the dev dependencies with your package manager, extends the recommended preset, sets your primitives path, runs Oxlint and reports findings by rule. It leaves existing violations for a separate fix. **Project practice** records your choice and command, including a decision to skip Outtrue. You can also authorize automatic lint-rule maintenance for Business, Design or both. [Outtrue guide](https://jakub.kr/outtrue.md) · [Outtrue rule options](https://github.com/jakubkrehel/outtrue/blob/main/OPTIONS.md).
 
 ### Updating an older installation
 
-Schema **0.25.0** rewrites every existing library for agents. The update keeps each rule under its existing ID with its limits, permissions, exceptions, consumers, reason and check. It drops dates, approval and shipping stories, verification logs and history, which Git keeps. Topic maps fold into the one-line index. Superseded and retired records are deleted, and proposals are listed in the report rather than kept. HTML files, bookmark anchors, `<details>` lists, source-history and evidence pages, and the retired Business, Design and enforce workflows are removed.
+Schema **0.26.0** keeps valid 0.25.0 records in place. It refreshes decision lookup, test guidance and CLI pins. Simplest SDD leaves the order of writing code and tests to the project. Explicit team policies and existing tools stay in place.
 
-Flat 0.20–0.21 `DECISIONS.md` files and 0.19 or older HTML and Markdown libraries convert the same way, and active project links are rewritten to point at the records. Project practice, the design-lint choice, audience guidance and testing commands are preserved. Clean, tracked originals stay recoverable from Git. Uncommitted originals are saved under `.agents/archive/simplest-sdd/` before removal. The agent runs `npx simplest-sdd@0.25.0 check` before advancing the marker and leaves the migration uncommitted for review.
+Older libraries migrate directly to the current schema. The update keeps each rule under its existing ID with its limits, permissions, exceptions, consumers, reason and check. It drops dates, approval and shipping stories, verification logs and history, which Git keeps. Topic maps fold into the one-line index. Superseded and retired records are deleted, and proposals are listed in the report rather than kept. HTML files, bookmark anchors, `<details>` lists, source-history and evidence pages, and the retired Business, Design and enforce workflows are removed.
+
+Flat 0.20–0.21 `DECISIONS.md` files and 0.19 or older HTML and Markdown libraries convert the same way, and active project links are rewritten to point at the records. Project practice, the design-lint choice, audience guidance and testing commands are preserved. Clean, tracked originals stay recoverable from Git. Uncommitted originals are saved under `.agents/archive/simplest-sdd/` before removal. The agent runs `npx simplest-sdd@0.26.0 check` before advancing the marker and leaves the migration uncommitted for review.
 
 ## Inspiration
 

@@ -1,7 +1,26 @@
 {
-  "currentSchemaVersion": "0.25.0",
-  "migrationBaseline": "0.25.0",
+  "currentSchemaVersion": "0.26.0",
+  "migrationBaseline": "0.26.0",
   "versions": [
+    {
+      "version": "0.26.0",
+      "date": "2026-12-14",
+      "summary": "Choose tests by the regression they catch. Reuse existing checks and keep the order of implementation open.",
+      "changes": [
+        "The change workflow asks for a specific risk and an observable result before adding a test. It skips duplicate checks and assertions about implementation details.",
+        "The skill opens relevant records by ID or search and follows related links only when needed."
+      ],
+      "migrations": [
+        {
+          "from": "0.25.0 and all earlier or unversioned installations",
+          "steps": [
+            "Apply this self-contained baseline directly. Refresh lookup, change guidance and CLI pins. Remove framework-imposed test ordering, skill selection and approval steps. Keep explicit project policy, tools and commands.",
+            "Keep compliant records and their IDs. Convert older flat, HTML and Markdown libraries to terse approved or active records under Business and Design. Preserve limits, permissions, exceptions, consumers, reasons and checks. Fold topic maps into the index.",
+            "Follow the recovery rules for uncommitted originals before removing obsolete files. Preserve audience guidance, design checks and local practices. Check the graph before advancing the marker."
+          ]
+        }
+      ]
+    },
     {
       "version": "0.25.0",
       "date": "2026-12-08",

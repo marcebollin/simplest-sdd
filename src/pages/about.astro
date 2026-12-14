@@ -21,7 +21,7 @@ const steps = [
   },
   {
     title: "Verify the change and record the decision",
-    description: "The agent follows the project’s testing discipline, including TDD where configured, and checks affected consumers. A new promise or design agreement updates its owning record and the check that supports it. A fix that restores an existing rule can cite its ID."
+    description: "The agent checks affected consumers and adds a test only when an important regression would otherwise go unnoticed. A new promise or design agreement updates its owning record and the check that supports it. A fix that restores an existing rule can cite its ID."
   }
 ];
 
@@ -43,7 +43,7 @@ const activationTriggers = [
 const projectTree = `AGENTS.md                         # routes project work to the skill
 CLAUDE.md                         # imports AGENTS.md
 .agents/skills/spec-library/
-  SKILL.md                        # lookup, TDD and project practice
+  SKILL.md                        # lookup and project practice
   workflows/change.md             # implement and verify a request
   workflows/record.md             # save and check a decision
   workflows/design-lint.md        # optional design-lint setup
@@ -265,7 +265,7 @@ CLAUDE.md                         # imports AGENTS.md
         </div>
         <div class="artifact-copy prose">
           <p>
-            <strong>SKILL.md</strong> routes requests and holds the team’s testing discipline, design-lint preference and local commands.
+            <strong>SKILL.md</strong> routes requests and holds the team’s verification commands and design-lint preference.
             <code>AGENTS.md</code> routes the agent to it and holds or links to the team’s communication guidance.
             Claude uses the same instructions through its compatibility link.
           </p>
