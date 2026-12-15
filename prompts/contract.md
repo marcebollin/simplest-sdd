@@ -9,7 +9,7 @@ Preserve the project's instructions and add this route.
 ```markdown
 ## Product decisions and reuse
 
-For features, fixes, design-system work, questions about product intent, or conversations that settle a rule or change how we work, start at the [decision skill](.agents/skills/spec-library/SKILL.md).
+For features, fixes, validation reviews and improvements, design-system work, questions about product intent, or conversations that settle a rule or change how we work, start at the [decision skill](.agents/skills/spec-library/SKILL.md).
 
 **Extend before you build.** Look for a component, flow or rule that already does the job. Inspect its callers and preserve the behavior its existing users rely on.
 
@@ -26,6 +26,7 @@ Keep a short reply brief in `AGENTS.md`, or link from there to existing guidance
 .agents/skills/spec-library/
   SKILL.md                  lookup, actions and Project practice
   workflows/change.md       implement and verify
+  workflows/validation.md   review or improve the project’s checks
   workflows/record.md       record a decision and check the graph
   workflows/design-lint.md  optional Outtrue setup
   DECISIONS.md              one line per record under Business and Design
@@ -38,7 +39,9 @@ Nothing else belongs in the library: no HTML, topic maps, images, evidence pages
 
 ### Project Practice
 
-Replace the placeholder under Project practice with verified commands, flags, prerequisites and recurring project guidance. Link longer procedures where needed. Respect explicit project policy, including an intentional test-free approach. An installed skill alone sets no policy. Keep the advice on choosing tests in `workflows/change.md` and avoid prescribing an implementation order or a testing skill.
+Use **Map the checks** in `workflows/validation.md` to adapt Project practice. Replace the placeholder with a short route from each important risk to a verified command or manual procedure, what success looks like and when broader checks run. Link existing guidance to avoid duplication. Distinguish required checks from optional ones and flag any mismatch with actual enforcement.
+
+Respect explicit project policy, including an intentional test-free approach. Keep existing tools and recurring guidance. The skill sets no implementation order, testing framework, CI provider or coverage target. Review and improvement requests use the same workflow. Install or update alone only documents existing checks, apart from separately authorized setup.
 
 ### Design Lint Adoption
 

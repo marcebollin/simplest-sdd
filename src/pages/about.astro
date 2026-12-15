@@ -33,6 +33,7 @@ const conversationExamples = [
 
 const activationTriggers = [
   "A feature or fix that affects product behavior",
+  "A request to review or improve validation for a feature or project",
   "A shared choice about tokens, components, accessibility or interaction",
   "A request that may conflict with a recorded rule, or extend one",
   "Anything new that an existing component, flow, or rule might already cover",
@@ -45,6 +46,7 @@ CLAUDE.md                         # imports AGENTS.md
 .agents/skills/spec-library/
   SKILL.md                        # lookup and project practice
   workflows/change.md             # implement and verify a request
+  workflows/validation.md         # review or improve project checks
   workflows/record.md             # save and check a decision
   workflows/design-lint.md        # optional design-lint setup
   DECISIONS.md                    # one line per record: Business, Design
@@ -235,8 +237,8 @@ CLAUDE.md                         # imports AGENTS.md
         </p>
       </div>
       <p class="update-note">
-        The CLI prints instructions for your coding agent to apply. Schema {schema.currentSchemaVersion} rewrites every existing
-        library for agents. Each rule keeps its ID, limits, exceptions, consumers, reason and check. Dates, approval stories
+        The CLI prints instructions for your coding agent to apply. Schema {schema.currentSchemaVersion} adds a workflow for reviewing and improving project checks.
+        It preserves current records and converts older libraries. Each rule keeps its ID, limits, exceptions, consumers, reason and check. Dates, approval stories
         and verification logs stay in Git. Topic maps fold into the index. HTML files, bookmark anchors, evidence pages
         and superseded records are removed. Testing commands and local practices are preserved.
       </p>

@@ -8,7 +8,7 @@ Preserve the project's instructions, testing policy, configuration, skills and d
 
 ## Inspect The Project And Its Checks
 
-Read the project instructions, README and manifests. Check source, CI and tests as needed to identify who uses the product, what can break and which commands verify it. Keep explicit project requirements. Verify the commands you can and report gaps. Installation can finish without a test runner. Resolve design checks with **Design Lint Adoption** below.
+Read the project instructions, README and manifests. Check source, CI and tests as needed to identify who uses the product, what can break and which commands verify it. Follow **Project Practice** below to map checks to risks. Verify the commands you can and report gaps. Installation can finish without a test runner. Resolve design checks with **Design Lint Adoption** below.
 
 ## Ask Only What You Need
 
@@ -23,6 +23,6 @@ Keep the existing instructions and merge unique Claude content as described in C
 ## Validate
 
 - Verify the schema marker, skill frontmatter, the `AGENTS.md` route and audience brief, the regular `CLAUDE.md` import and the relative Claude skill link.
-- Confirm Project practice holds the verified testing commands, or links to them, and the design-lint choice.
+- Confirm Project practice maps relevant risks to checks or links to those instructions, and holds the design-lint choice. The graph check verifies the library structure. Report product verification separately.
 - From the project root, run `npx simplest-sdd@{{packageVersion}} check`. Fix errors and rerun. A fresh install creates no HTML or empty directories.
 - Report the installed files, available checks, design-lint choice and result, inferred project facts and any missing verification.

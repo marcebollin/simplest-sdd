@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { assembleContract, renderPrompt } from "../prompts/render.mjs";
+import { assembleContract, renderPrompt, skillFiles } from "../prompts/render.mjs";
 import { checkGraph, outsideLayout } from "./check-graph.mjs";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -165,6 +165,7 @@ function inspectLibrary(cwd, source) {
     records: countDocuments(path.join(library, "records"), /\.md$/i),
     topics: countDocuments(path.join(library, "topics"), /\.md$/i),
     html: countDocuments(library, /\.html?$/i),
+    missingWorkflows: skillFiles.filter(file => file.startsWith("workflows/") && !safeLstat(path.join(library, file))),
     retiredWorkflows: existing(library, ["workflows/business.md", "workflows/design.md", "workflows/enforce.md"]),
     outsideLayout: outsideLayout(library),
     legacy: {
@@ -242,6 +243,7 @@ function formatDetectedState(state) {
       `- decision records in \`records/\`: ${library.records}`,
       `- retired topic maps in \`topics/\`: ${library.topics}`,
       `- HTML files in the library: ${library.html}`,
+      `- missing workflows: ${listOrNone(library.missingWorkflows)}`,
       `- retired workflows: ${listOrNone(library.retiredWorkflows)}`,
       `- files outside the layout: ${listOrNone(library.outsideLayout.slice(0, 20))}${
         library.outsideLayout.length > 20 ? ` and ${library.outsideLayout.length - 20} more` : ""}`,

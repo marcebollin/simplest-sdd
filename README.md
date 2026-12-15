@@ -27,6 +27,14 @@ The status is `approved` until the behavior ships, then `active`. A rule that en
 
 Before adding a test, name a regression that matters. If an existing check would catch it, use that check. Otherwise, add one focused example of what a caller can observe. For example, verify the columns a partner receives in a CSV export. The choice of CSV writer can change freely. A fix that restores a rule cites the existing ID.
 
+## Reviewing and improving validation
+
+Ask the agent to **“Review validation for partner exports.”** It follows a real change through the checks the team uses. For example, a CSV test might exist but never run when the shared column configuration changes. A review reports the gap and its impact without editing the project.
+
+**“Improve validation for partner exports”** asks the agent to close the gap. It can extend the existing check, change the selector within the allowed scope and confirm that a deliberately reordered export fails through the same entry point. A setup error or an empty run cannot demonstrate the regression. The agent reports the observed outcome and anything it couldn't verify.
+
+The [validation workflow](prompts/spec-library/workflows/validation.md) covers manual checks, automated tests, concurrency, performance and model evaluations. The agent selects what fits the risk and keeps the project's own commands and policies. The CLI's `check` command validates the decision graph only.
+
 ## Decisions and improvements through conversation
 
 | What you say | What the agent carries forward |
@@ -46,6 +54,7 @@ CLAUDE.md                         # imports AGENTS.md
 .agents/skills/spec-library/
   SKILL.md                        # lookup, actions and Project practice
   workflows/change.md             # implement and verify
+  workflows/validation.md         # review or improve project checks
   workflows/record.md             # record a decision and check the graph
   workflows/design-lint.md        # optional Outtrue setup
   DECISIONS.md                    # one line per record under Business and Design
@@ -77,13 +86,15 @@ On opt-in, the agent adds the dev dependencies with your package manager, extend
 
 ### Updating an older installation
 
-Schema **0.26.0** keeps valid 0.25.0 records in place. It refreshes decision lookup, test guidance and CLI pins. Simplest SDD leaves the order of writing code and tests to the project. Explicit team policies and existing tools stay in place.
+Schema **0.27.0** keeps valid 0.25.0 and 0.26.0 records in place. It adds the validation workflow, maps risks to existing checks and refreshes CLI pins. Simplest SDD leaves the order of writing code and tests to the project. Explicit team policies and existing tools stay in place.
 
 Older libraries migrate directly to the current schema. The update keeps each rule under its existing ID with its limits, permissions, exceptions, consumers, reason and check. It drops dates, approval and shipping stories, verification logs and history, which Git keeps. Topic maps fold into the one-line index. Superseded and retired records are deleted, and proposals are listed in the report rather than kept. HTML files, bookmark anchors, `<details>` lists, source-history and evidence pages, and the retired Business, Design and enforce workflows are removed.
 
-Flat 0.20–0.21 `DECISIONS.md` files and 0.19 or older HTML and Markdown libraries convert the same way, and active project links are rewritten to point at the records. Project practice, the design-lint choice, audience guidance and testing commands are preserved. Clean, tracked originals stay recoverable from Git. Uncommitted originals are saved under `.agents/archive/simplest-sdd/` before removal. The agent runs `npx simplest-sdd@0.26.0 check` before advancing the marker and leaves the migration uncommitted for review.
+Flat 0.20–0.21 `DECISIONS.md` files and 0.19 or older HTML and Markdown libraries convert the same way, and active project links are rewritten to point at the records. Project practice, the design-lint choice, audience guidance and testing commands are preserved. Clean, tracked originals stay recoverable from Git. Uncommitted originals are saved under `.agents/archive/simplest-sdd/` before removal. The agent runs `npx simplest-sdd@0.27.0 check` before advancing the marker and leaves the migration uncommitted for review.
 
 ## Inspiration
+
+- [T3 Code’s testing guidance](https://github.com/pingdotgg/t3code/blob/ec85ed4938814723c2537d06ae9da52858016a3c/docs/internals/15_testing.md) and [performance work](https://github.com/pingdotgg/t3code/blob/ec85ed4938814723c2537d06ae9da52858016a3c/docs/internals/16_performance-regressions.md) informed the distinction between proving a fix and keeping a test, and the use of comparable workloads.
 
 - The decision index uses descriptions to route a request, and workflow files link to the procedures they need. [Ars Contexta on skill graphs](https://x.com/arscontexta/status/2023957499183829467) · [Shiv Sakhuja on workflows](https://x.com/shivsakhuja/status/2047124337191444844) · [Garry Tan on resolvers](https://x.com/garrytan/status/2044479509874020852).
 - Matt Pocock’s interview skills informed how the agent explores choices and saves decisions as they are settled. [Grill Me](https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md) · [Grill With Docs](https://github.com/mattpocock/skills/blob/main/docs/engineering/grill-with-docs.md).

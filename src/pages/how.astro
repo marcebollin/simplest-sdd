@@ -42,7 +42,7 @@ const contractAnnotations: Record<string, Annotation> = {
     reference: skillSources.theoLakebed
   },
   "Library Layout": {
-    explanation: "Four instruction files, one index line per decision and one short record per rule. Nothing else: no HTML, topic maps or evidence pages.",
+    explanation: "The entrypoint routes to four workflows. Each decision has one index line and a short record.",
     tone: "teal"
   },
   "`SKILL.md`": {
@@ -57,6 +57,10 @@ const contractAnnotations: Record<string, Annotation> = {
   "`workflows/change.md`": {
     explanation: "The agent looks for a regression an existing check would miss and tests the observable result when it matters. A lasting change also opens the recording procedure.",
     tone: "blue"
+  },
+  "`workflows/validation.md`": {
+    explanation: "A review traces which checks would actually run for a risky change. When asked to improve them, the agent verifies that a working case succeeds and a broken one fails for the expected reason.",
+    tone: "teal"
   },
   "`workflows/record.md`": {
     explanation: "An agreement updates the record for its ID: status, rule and optional why, scope, check and related IDs. Git keeps the history. The agent updates the index and checks the graph.",
@@ -256,7 +260,7 @@ const promptDefinitions = [
     id: "update",
     tabLabel: "Update",
     actionLabel: "migration",
-    summary: "Refreshes decision lookup and test guidance, keeps current records in place and converts older libraries. It honors the project’s design-lint choice.",
+    summary: "Adds validation guidance, keeps current records in place and converts older libraries. It honors the project’s design-lint choice.",
     instruction: "Run npx simplest-sdd@latest update and follow the instructions",
     rawUrl: "/update-prompt.txt",
     githubUrl: "https://github.com/marcebollin/simplest-sdd/blob/main/prompts/update.md",

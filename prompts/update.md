@@ -20,9 +20,11 @@ Check the communication guidance reachable from `AGENTS.md`, under any heading. 
 
 Apply **Design Lint Adoption**. Honor an explicit choice in this request or a saved one, including an opt-out.
 
-Compare the lookup, action routing, `workflows/change.md` and CLI version pins with the shared contract below. Remove earlier framework requirements to use a testing skill, follow a fixed test order or seek advance approval for each test. Preserve explicit project policies unless the user changes them. Leave independently installed skills in place unless removal is requested.
+Apply **Project Practice** below. Check existing routes against the actual commands and their scope. Preserve accurate project guidance. Report mismatches without silently changing local requirements.
 
-For a current or 0.25.0 installation, check the actual layout. If the audience guidance is in place, the design-lint choice is resolved and `npx simplest-sdd@{{packageVersion}} check` passes, refresh only outdated instructions and pins. Keep compliant records, index, local terms, Project practice, frontmatter and invocation settings. Follow the recovery rules before replacing uncommitted originals. Then validate and stop. Do not rewrite compliant files.
+Compare the lookup, action routing, `workflows/change.md`, `workflows/validation.md` and CLI version pins with the shared contract below. Remove earlier framework requirements to use a testing skill, follow a fixed test order or seek advance approval for each test. Preserve explicit project policies unless the user changes them. Leave independently installed skills in place unless removal is requested.
+
+For a current, 0.26.0 or 0.25.0 installation, check the actual layout. Follow the recovery rules before replacing uncommitted originals. Add the validation workflow and its routes if missing before running the new graph check. Keep the old marker during verification. If the audience guidance is in place, the design-lint choice is resolved and `npx simplest-sdd@{{packageVersion}} check` passes, refresh only outdated instructions and pins. Keep compliant records, index, local terms, Project practice, frontmatter and invocation settings. Then validate and stop. Do not rewrite compliant files.
 
 ## Convert The Library
 
@@ -61,7 +63,7 @@ Apply the shared contract to the canonical skill and the `AGENTS.md` section. Pr
 
 - Compare the source ID inventory with the new records using file tools. Each source rule lands in a record or is reported as deleted (superseded, retired or proposal) or conflicting.
 - From the project root, run `npx simplest-sdd@{{packageVersion}} check`. It rejects HTML, files outside the layout, retired workflows, other statuses, unindexed records and broken links. Fix and rerun before advancing the marker. If a prerequisite is missing or a conflict remains, report it with the affected paths and leave the marker.
-- Verify Claude compatibility, testing policy, Project practice and the design-lint choice. Confirm no active instruction recreates removed files.
+- Verify Claude compatibility, testing policy, Project practice, the validation routes and the design-lint choice. Report product verification separately from the graph check. Confirm no active instruction recreates removed files.
 - Set and verify the `{{schemaVersion}}` marker. Repeating the update on the same inputs should produce no diff.
 
 Report the unchanged record count, any moved IDs and their new paths, deleted records and why, where local practices landed, removed files and directories, archived originals and any unresolved item.

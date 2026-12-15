@@ -2,8 +2,8 @@
 
 Inputs: the request, the applicable IDs and constraints, and Project practice.
 
-1. Inspect the current behavior, the component or flow that owns it and its actual callers. If the request contradicts a recorded rule, cite the ID and resolve the choice with the user unless they already settled it.
+1. Inspect the current behavior, its owner and affected consumers. If the request contradicts a recorded rule, cite the ID and resolve the choice with the user unless they already settled it.
 2. Reuse or extend the capability when its consumers share a rule. Keep a separate flow where the promise differs.
-3. Name the regression that matters. Reuse an existing check if it would catch it. Add or extend a test only for a meaningful gap. Exercise the public behavior and assert an observable result against an independent expectation. Skip duplicates and assertions about implementation details.
-4. Run the relevant project checks and each applicable record's `Check`. For a repeatable rule, prefer the smallest effective lint rule or behavioral test. Check new lint rules with passing and failing examples. Use review for judgment calls. Report failures or missing prerequisites and what remains unverified.
-5. A fix that restores a rule cites its ID. A lasting change the user settled goes to [record](record.md) with the check result. Report newly added lint rules by ID with their findings count.
+3. Name the regression and the observable result that would expose it. Reuse an existing check or extend the cheapest one that can catch a meaningful gap. Use an independent expectation. For a repeatable rule, prefer a small lint rule or behavioral test. Check new lint rules with passing and failing examples.
+4. Run the relevant project checks and applicable records' `Check` steps. Confirm the intended case ran. For a fix, compare the same reproduction before and after when feasible. A temporary reproduction can suffice. For uncertain coverage or costly checks, consult [validation](validation.md#choose-evidence).
+5. Report the observed outcome, any reused results, failures, skipped checks and remaining gaps. Cite the ID for a restored rule. Send a lasting change the user settled to [record](record.md). Report new lint rules by ID with their findings count.

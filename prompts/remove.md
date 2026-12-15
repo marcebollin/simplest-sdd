@@ -22,7 +22,7 @@ Classify each item as generated simplest-sdd configuration, user-authored conten
 
 ## Remove Agent Activation
 
-In `AGENTS.md`, remove only the simplest-sdd section (`## Product decisions and reuse`, or the older `## Spec-driven workflow`) and guidance generated for it. Keep the project's facts, commands, and unrelated instructions. Before removing the skill, carry local refinements from Project practice and its adopted or declined design-lint choice and any unique testing or lint commands into `AGENTS.md` or their existing canonical project policy. Keep the wording and scope the maintainer established. Older installations may keep it in the skill itself or in `references/execution.md`.
+In `AGENTS.md`, remove only the simplest-sdd section (`## Product decisions and reuse`, or the older `## Spec-driven workflow`) and guidance generated for it. Keep the project's facts, commands, and unrelated instructions. Before removing the skill, carry local refinements from Project practice and its adopted or declined design-lint choice and any unique risk-specific checks, prerequisites or lint commands into `AGENTS.md` or their existing canonical project policy. Keep the wording and scope the maintainer established. Older installations may keep it in the skill itself or in `references/execution.md`.
 
 Remove `CLAUDE.md` only when it exists solely to import an `AGENTS.md` that is now empty of project guidance. Otherwise keep it.
 

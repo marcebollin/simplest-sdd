@@ -1,7 +1,26 @@
 {
-  "currentSchemaVersion": "0.26.0",
-  "migrationBaseline": "0.26.0",
+  "currentSchemaVersion": "0.27.0",
+  "migrationBaseline": "0.27.0",
   "versions": [
+    {
+      "version": "0.27.0",
+      "date": "2026-12-15",
+      "summary": "Map risks to project checks and verify that failures reach the caller.",
+      "changes": [
+        "Install a validation workflow for read-only reviews and requested improvements. Keep the everyday change workflow focused on observable outcomes and evidence.",
+        "Project practice connects important risks to existing commands or manual checks, prerequisites, scope and pass conditions. Distinguish enforced checks from optional ones."
+      ],
+      "migrations": [
+        {
+          "from": "0.26.0 and all earlier or unversioned installations",
+          "steps": [
+            "Apply this self-contained baseline directly. Add workflows/validation.md and its routes before the graph check. Refresh change guidance, lookup and CLI pins. Preserve project testing policy and tools. Remove earlier framework requirements for test ordering, testing skills or per-test approval.",
+            "Keep compliant records and IDs. Convert older flat, HTML and Markdown libraries into terse approved or active records under Business and Design. Preserve limits, permissions, exceptions, consumers, reasons and checks. Fold topic maps into the index.",
+            "Follow recovery rules for uncommitted originals before replacing files. Preserve local practices, audience and design-lint choices. Check the graph before advancing the marker."
+          ]
+        }
+      ]
+    },
     {
       "version": "0.26.0",
       "date": "2026-12-14",

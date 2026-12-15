@@ -6,7 +6,9 @@ An illustrative library for a reading-list app whose library, search and partner
 
 | Request | What the agent does |
 | --- | --- |
-| “In compact search results, clicking the title no longer opens the item. Fix it.” | Finds DES-001 in the index, inspects `ItemCard` and its three callers, adds a failing test for the compact size and fixes it. The fix restores the recorded rule, so it cites DES-001 and leaves the records unchanged. |
+| “In compact search results, clicking the title no longer opens the item. Fix it.” | Finds DES-001 in the index, inspects `ItemCard` and its three callers, compares the same click on the original and fixed code and extends the existing card test if the regression would otherwise escape. The fix restores the recorded rule, so it cites DES-001 and leaves the records unchanged. |
+| “Review validation for the shared card.” | Checks whether a shared component edit actually runs the tests for both sizes. Reports gaps without editing the project. |
+| “Improve validation for the shared card.” | Corrects a missed dependency in the existing selection rule if authorized. Verifies that a broken compact link fails the selected check and the working link opens the right item. |
 | “Do videos get a reading-time estimate?” | Answers from LST-001: no. Videos show their known runtime, and the label is left out when the runtime is unknown. Cites the ID and makes no edits. |
 | “From now on, prefix every video runtime with ‘Runtime: ’.” | Amends LST-001 in place and runs `npx simplest-sdd check`. Implementation waits for a separate request. |
 | “Bring the compact card to a LinkedIn preview.” | Opens both records. Asks only the open question: may a LinkedIn preview expose the time label? Records the answer under Business and adds LinkedIn to DES-001's Scope. |

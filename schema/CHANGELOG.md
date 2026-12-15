@@ -2,6 +2,12 @@
 
 This changelog tracks the installed simplest-sdd schema. Workflow releases advance the schema version; CLI-only releases may leave it unchanged.
 
+## 0.27.0 - 2026-12-15
+
+- Route validation reviews and improvements to a dedicated workflow. Match the evidence to the failure and verify that a broken case fails the intended check.
+- Map the project's actual commands, prerequisites, pass conditions and automatic gates during setup. Respect existing policies and manual checks.
+- Keep compatible decision records in place. Add the workflow and links before checking the graph and advancing the marker.
+
 ## 0.26.0 - 2026-12-14
 
 - Start with the regression a test would catch. Reuse a check that already covers it. Add a focused example only for a gap that matters.

@@ -1,6 +1,6 @@
 ---
 name: spec-library
-description: Business and design decisions for this project. Use for features, fixes, design-system work and questions about why the product works as it does. Also use in conversation when the user settles a rule or changes how we work.
+description: Business and design decisions for this project. Use for features, fixes, validation reviews and improvements, design-system work and questions about why the product works as it does. Also use in conversation when the user settles a rule or changes how we work.
 ---
 <!-- simplest-sdd-schema-version: {{schemaVersion}} -->
 
@@ -13,6 +13,7 @@ description: Business and design decisions for this project. Use for features, f
 Open a workflow only when the request calls for its action. Look up decisions when the request depends on an existing rule or may change one.
 
 - **"Fix the compact card" or "add a partner list."** [Change and verify](workflows/change.md).
+- **"Review validation" or "Improve validation."** [Map risks to checks](workflows/validation.md). Reviews are read-only. Implement improvements only within the request.
 - **"From now on, exports keep their column order."** [Record the decision](workflows/record.md) in this turn. Implementation needs its own request.
 - **"Why does it work this way?"** Answer from the record and cite its ID. Separate the recorded reason from inference. **"Review reuse."** Also compare the actual consumers. Both are read-only.
 - **"Grill me."** Explore open choices in rounds. Record each one the user settles.
@@ -28,4 +29,4 @@ A clear request can proceed immediately. There is no minimum number of questions
 
 ## Project practice
 
-The project's verification commands, design-lint choice and recurring workflow corrections. Consult the practices relevant to the request. To set up Outtrue when asked, [configure design lint](workflows/design-lint.md).
+The project's checks by risk, commands, prerequisites, design-lint choice and recurring workflow corrections. Consult the practices relevant to the request. To set up Outtrue when asked, [configure design lint](workflows/design-lint.md).

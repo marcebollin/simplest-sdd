@@ -180,6 +180,23 @@ test("new and upgraded projects get focused checks without a prescribed test ord
   }
 });
 
+test("review and improvement requests reach project-specific validation on install and upgrade", t => {
+  for (const [command, version] of [["init"], ["update", "0.26.0"], ["update", versions.currentSchemaVersion]]) {
+    const output = run([command, "--cwd", project(t, version)]);
+    const start = output.indexOf("## Rules");
+    const end = output.indexOf(command === "update" ? "validate and stop" : "## The Workflow Contract", start);
+    assert.ok(end > start);
+    assert.match(output.slice(start, end), /Project Practice/);
+    const workflow = output.split("### `workflows/validation.md`")[1]?.split("\n```\n")[0];
+    assert.ok(workflow);
+    assert.match(workflow, /review is read-only/i);
+    assert.match(workflow, /baseline and candidate/);
+    assert.match(workflow, /empty selection/);
+    assert.match(output, /\]\(workflows\/validation\.md\)/);
+    assert.match(output, /intentional test-free/);
+  }
+});
+
 test("fresh init is read-only and prescribes no legacy artifacts", (t) => {
   const cwd = project(t);
   const output = run(["init", "--cwd", cwd]);
@@ -532,6 +549,30 @@ test("check follows the CLI's shipped routes on fresh install and on update", t 
     assert.match(inventory, /files outside the layout: none/);
     assert.deepEqual(snapshot(cwd), before);
   }
+});
+
+test("a 0.26 library can fill the missing validation route before advancing its marker", t => {
+  const cwd = installGraph(t);
+  const library = addReadingListGraph(cwd);
+  const workflow = path.join(library, "workflows/validation.md");
+  const skill = path.join(library, "SKILL.md");
+  const old = fs.readFileSync(skill, "utf8").replace(versions.currentSchemaVersion, "0.26.0")
+    .replace(/^.*\]\(workflows\/validation\.md\).*\n/m, "") + "\nManual check: export two items and inspect the header.\n";
+  fs.writeFileSync(skill, old);
+  fs.unlinkSync(workflow);
+  const before = snapshot(cwd);
+  const update = run(["update", "--cwd", cwd]);
+  assert.deepEqual(snapshot(cwd), before);
+  assert.match(update, /missing workflows: `workflows\/validation\.md`/);
+  assert.match(invoke(["check", "--cwd", cwd]).stderr, /Missing required skill file: workflows\/validation\.md/);
+
+  const body = update.match(/^### `workflows\/validation\.md`\n\n```markdown\n([\s\S]*?)\n```$/m)[1];
+  fs.writeFileSync(workflow, body + "\n");
+  assert.match(invoke(["check", "--cwd", cwd]).stderr, /Unreachable workflow: .*validation\.md/);
+  const route = update.match(/^.*\]\(workflows\/validation\.md\).*$/m)[0];
+  fs.writeFileSync(skill, old.replace("## Project practice", () => route + "\n\n## Project practice"));
+  assert.match(run(["check", "--cwd", cwd]), /2 records, 4 workflows/);
+  assert.match(run(["update", "--cwd", cwd]), /missing workflows: none/);
 });
 
 test("the record template in the recording workflow passes the check", t => {
