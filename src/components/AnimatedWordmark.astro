@@ -18,6 +18,7 @@ const {
   aria-label={decorative ? undefined : ariaLabel}
 >
   <span class="wordmark-frame" data-animated-wordmark>
+    {variant === "hero" && (<>
     <span aria-hidden="true" class="title-phase title-phase--long title-phase--one">
       simplest spec<span class="title-hyphen">-</span>driven development
     </span>
@@ -32,6 +33,7 @@ const {
         class="title-exponent title-exponent--after-d">2</span
       >
     </span>
+    </>)}
     <span
       aria-hidden="true"
       class="title-phase title-phase--short title-phase--math title-phase--final title-phase--four"
@@ -77,6 +79,7 @@ const {
 
   .animated-wordmark--compact .title-phase {
     justify-content: flex-start;
+    animation: none;
   }
 
   .wordmark-frame {

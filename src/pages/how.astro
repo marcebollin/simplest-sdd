@@ -1,9 +1,8 @@
 ---
 import packageInfo from "../../package.json";
 import schemaVersions from "../../schema/versions.json";
-import AnnotationIcon from "../components/AnnotationIcon.astro";
-import AnimatedWordmark from "../components/AnimatedWordmark.astro";
 import CopyButton from "../components/CopyButton.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { prompts } from "../lib/prompts";
@@ -17,14 +16,12 @@ type Reference = {
 
 type Annotation = {
   explanation: string;
-  tone: string;
   reference?: Reference;
 };
 
 const contractAnnotations: Record<string, Annotation> = {
   "The Workflow Contract": {
     explanation: "Installation and migration share one contract. It defines a small local skill and decision records written for the agent, listed under Business and Design.",
-    tone: "indigo",
     reference: {
       label: "OpenAI: Rethinking skills and prompts for GPT-6 Astra",
       url: "https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra",
@@ -33,50 +30,39 @@ const contractAnnotations: Record<string, Annotation> = {
   },
   "`AGENTS.md` Section": {
     explanation: "The project instructions point to the local skill so a feature request, a bug report or a settled decision in chat can use the same guidance.",
-    tone: "amber",
     reference: skillSources.potetoMode
   },
   "Audience and Communication": {
     explanation: "A client may want to hear what their customers will notice. An engineer reviewing the same change may want the failure case and the test result. The brief keeps each reader’s preferences in reach during ordinary conversation.",
-    tone: "blue",
     reference: skillSources.theoLakebed
   },
   "Library Layout": {
     explanation: "The entrypoint routes to four workflows. Each decision has one index line and a short record.",
-    tone: "teal"
   },
   "`SKILL.md`": {
     explanation: "Opens a known decision by ID or searches the index for matching lines. If the index is inconclusive, it searches for candidate filenames and opens only the records relevant to the request. A settled rule in conversation is recorded in the same turn.",
-    tone: "violet",
     reference: skillSources.grillWithDocs
   },
   "`workflows/design-lint.md`": {
     explanation: "When a compatible project opts in during installation, update or later in conversation, this procedure configures Outtrue and reports findings grouped by rule.",
-    tone: "green"
   },
   "`workflows/change.md`": {
     explanation: "The agent looks for a regression an existing check would miss and tests the observable result when it matters. A lasting change also opens the recording procedure.",
-    tone: "blue"
   },
   "`workflows/validation.md`": {
     explanation: "A review traces which checks would actually run for a risky change. When asked to improve them, the agent verifies that a working case succeeds and a broken one fails for the expected reason.",
-    tone: "teal"
   },
   "`workflows/record.md`": {
     explanation: "An agreement updates the record for its ID: status, rule and optional why, scope, check and related IDs. Git keeps the history. The agent updates the index and checks the graph.",
-    tone: "green"
   },
   "Design Lint Adoption": {
     explanation: "The agent checks which UI and lint tools the consuming project uses, then reuses its policy or offers Outtrue. An opt-in triggers setup and a run. Project practice keeps the choice for later sessions.",
-    tone: "green"
   },
   "Project Practice": {
     explanation: "This section belongs to the project. The agent keeps testing commands, the design-lint choice and recurring corrections here, or links their existing project policy. Future sessions reuse that guidance.",
-    tone: "yellow"
   },
   "Claude Compatibility": {
     explanation: "Keeps the canonical instructions and skill usable from Claude without a second copy. The relative link makes both agent environments resolve the same workflow.",
-    tone: "violet"
   }
 };
 
@@ -84,28 +70,22 @@ const initAnnotations: Record<string, Annotation> = {
   ...contractAnnotations,
   "Start here": {
     explanation: "Names the job, pins the schema version, and tells the agent which repository it is changing before any decisions are made.",
-    tone: "slate"
   },
   "Rules": {
     explanation: "Installation preserves project guidance, records confirmed business and design decisions while preserving the scope of the install request.",
-    tone: "rose"
   },
   "Inspect The Project And Its Checks": {
     explanation: "The agent finds the checks the team already uses and verifies which commands work in this project.",
-    tone: "blue"
   },
   "Ask Only What You Need": {
     explanation: "The agent asks when an unresolved choice would change the project guidance. With nothing material open, it can install immediately.",
-    tone: "violet",
     reference: skillSources.grillMe
   },
   "Make `AGENTS.md` Canonical Without Losing Content": {
     explanation: "Keeps project facts and local constraints in one canonical file, whatever instruction files the project started with. Nothing is lost while consolidating.",
-    tone: "amber"
   },
   "Validate": {
     explanation: "Checks that decisions, one-off requests and recurring feedback reach the right place, and that the workflow still uses the project’s testing policy.",
-    tone: "lime"
   }
 };
 
@@ -113,27 +93,21 @@ const updateAnnotations: Record<string, Annotation> = {
   ...contractAnnotations,
   "Start here": {
     explanation: "The CLI inspects the repository and prints the migration instructions. The coding agent applies them and verifies the converted files.",
-    tone: "slate"
   },
   "Rules": {
     explanation: "Defines the scope of an update, including how to recognize a preserved decision file, an older HTML library or a newer schema.",
-    tone: "rose"
   },
   "Inspect The Installation": {
     explanation: "Inventories every decision source and file in the library, checks for existing audience guidance and resolves the design-lint choice. A compliant installation stops here.",
-    tone: "blue"
   },
   "Replace The Workflow Instructions": {
     explanation: "Keeps local policy and commands while refreshing the guidance on which tests to add.",
-    tone: "violet"
   },
   "Convert The Library": {
     explanation: "Every library, from 0.24 graphs to older HTML pages, converts into the same terse records and one-line index.",
-    tone: "amber"
   },
   "Rewrite Each Rule As A Record": {
     explanation: "Each rule keeps its ID and everything an agent needs to apply it. Dates, approval stories and verification logs stay in Git. A partner’s CSV contract belongs in a record, while the choice of CSV writer belongs in code.",
-    tone: "green",
     reference: {
       label: "OpenSpec",
       url: "https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md",
@@ -142,42 +116,33 @@ const updateAnnotations: Record<string, Annotation> = {
   },
   "Rebuild The Index": {
     explanation: "Topic maps, introductions and bookmark anchors give way to one line per record under Business and Design. Project links point straight at the records.",
-    tone: "teal"
   },
   "Remove HTML And Obsolete Files": {
     explanation: "The agent deletes HTML, evidence pages and retired workflows once each rule is accounted for. Git keeps clean originals, and uncommitted ones are archived first.",
-    tone: "rose"
   },
   "Validate": {
     explanation: "Checks each source decision against its record and runs the graph check, which rejects HTML and files outside the layout, before the marker advances.",
-    tone: "lime"
   }
 };
 
 const removeAnnotations: Record<string, Annotation> = {
   "Start here": {
     explanation: "Deactivation stops the workflow from loading and preserves the recorded decisions.",
-    tone: "slate"
   },
   "Rules": {
     explanation: "Separates generated configuration from project-owned documents. Deleting durable content requires confirmation of the exact files.",
-    tone: "rose"
   },
   "Inspect Ownership": {
     explanation: "Classifies every relevant file before editing, so the agent can tell framework activation from decisions and history that belong to the project.",
-    tone: "blue"
   },
   "Remove Agent Activation": {
     explanation: "Removes only the framework’s section and compatibility link. Unique testing guidance and local practices move to the project’s instructions first.",
-    tone: "violet"
   },
   "Deactivate The Skill Without Losing User Data": {
     explanation: "Deactivates the skill while preserving the index, records, topic maps, project-owned documents and historical backups.",
-    tone: "amber"
   },
   "Validate": {
     explanation: "Confirms the framework is inactive and the project’s knowledge survived. Remaining references are reported instead of silently deleted.",
-    tone: "lime"
   }
 };
 
@@ -195,7 +160,7 @@ type PromptSection = {
   level: number;
   startLine: number;
   lines: string[];
-  annotation: Annotation;
+  annotation?: Annotation;
 };
 
 function parsePrompt(promptId: string, rawPrompt: string, annotations: Record<string, Annotation>) {
@@ -225,10 +190,7 @@ function parsePrompt(promptId: string, rawPrompt: string, annotations: Record<st
         level: heading[1].length,
         startLine: index + 1,
         lines: [],
-        annotation: annotations[title] ?? {
-          explanation: "This section is part of the workflow. Refine this explanation as the framework evolves.",
-          tone: "slate"
-        }
+        annotation: annotations[title]
       };
     }
 
@@ -237,19 +199,18 @@ function parsePrompt(promptId: string, rawPrompt: string, annotations: Record<st
   }
 
   sections.push(current);
-  return {
-    source,
-    lines,
-    sections,
-    wordCount: source.trim().split(/\s+/).length
-  };
+  return { sections };
+}
+
+// Split a title on backticks so `code` segments can render as <code>.
+function titleParts(value: string) {
+  return value.split("`");
 }
 
 const promptDefinitions = [
   {
     id: "init",
     tabLabel: "Install",
-    actionLabel: "installation",
     summary: "Installs the skill with the project’s verification commands and audience guidance. It discovers design checks and can configure Outtrue for a project that opts in.",
     instruction: "Run npx simplest-sdd@latest init and follow the instructions",
     rawUrl: "/init-prompt.txt",
@@ -259,7 +220,6 @@ const promptDefinitions = [
   {
     id: "update",
     tabLabel: "Update",
-    actionLabel: "migration",
     summary: "Adds validation guidance, keeps current records in place and converts older libraries. It honors the project’s design-lint choice.",
     instruction: "Run npx simplest-sdd@latest update and follow the instructions",
     rawUrl: "/update-prompt.txt",
@@ -269,7 +229,6 @@ const promptDefinitions = [
   {
     id: "remove",
     tabLabel: "Remove",
-    actionLabel: "removal",
     summary: "Deactivates the workflow and preserves the decision graph, project practices and older project-owned documents.",
     instruction: "Run npx simplest-sdd@latest remove and follow the instructions",
     rawUrl: "/remove-prompt.txt",
@@ -287,332 +246,138 @@ const currentRelease = schemaVersions.versions.find(
   title="How Simplest SDD works"
   description="Read the instructions that teach an agent to keep business and design decisions, learn project practices and migrate older Simplest SDD libraries."
   canonicalPath="/how/"
-  bodyClass="how-body"
 >
   <SiteHeader current="how" />
 
-  <main>
-    <section class="how-hero" aria-labelledby="how-title">
-      <h1 id="how-title">
-        Inside the <span class="title-highlight title-highlight--orange">Simplest SDD</span> skill
-      </h1>
+  <main class="doc">
+    <header class="doc-hero">
+      <h1>Inside the Simplest SDD skill</h1>
+      <p class="doc-lead">
+        These are the instructions your coding agent follows to install, update or remove the skill, with a
+        note on why each part exists. The CLI prints the same prompts and adds your project’s inventory for
+        updates and removal.
+      </p>
+      <p class="doc-meta">
+        CLI v{packageInfo.version} · schema {schemaVersions.currentSchemaVersion}{currentRelease?.date ? ` · ${currentRelease.date}` : ""}
+      </p>
+    </header>
 
-      <div class="version-strip" aria-label="Documented Simplest SDD version">
-        <div>
-          <span>CLI package</span>
-          <strong>v{packageInfo.version}</strong>
-        </div>
-        <div>
-          <span>Schema</span>
-          <strong>v{schemaVersions.currentSchemaVersion}</strong>
-        </div>
-        <div>
-          <span>Schema date</span>
-          <strong>{currentRelease?.date ?? "Current"}</strong>
-        </div>
-        <p>
-          Read the instructions your coding agent follows to install, update or remove the skill.
-          The CLI prints these same prompts and adds your project’s inventory for updates and removal.
-        </p>
-      </div>
-    </section>
-
-    <section class="prompt-overview" aria-label="Prompt overview">
-      <div class="prompt-tabs" role="tablist" aria-label="Choose a Simplest SDD prompt">
-        {promptDefinitions.map((definition, index) => (
-          <button
-            aria-controls={`${definition.id}-prompt-panel`}
-            aria-selected={index === 0 ? "true" : "false"}
-            data-prompt-tab={definition.id}
-            id={`${definition.id}-prompt-tab`}
-            role="tab"
-            tabindex={index === 0 ? 0 : -1}
-            type="button"
-          >
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            {definition.tabLabel}
-          </button>
-        ))}
-      </div>
-
-      {promptDefinitions.map((definition, definitionIndex) => {
-        const { prompt } = definition;
-
-        return (
-          <div data-prompt-summary={definition.id} hidden={definitionIndex !== 0}>
-            <div class="hero-bottom">
-              <p>
-                <strong>{definition.tabLabel}:</strong> {definition.summary} Every color marks a different
-                responsibility. Hover, focus, or click the <strong>i</strong> to see why a section exists.
-              </p>
-              <div class="prompt-actions">
-                <a href={definition.rawUrl}>View raw prompt</a>
-                <a href={definition.githubUrl} rel="noopener noreferrer" target="_blank">
-                  GitHub source <span aria-hidden="true">↗</span>
-                </a>
-                <CopyButton
-                  text={definition.instruction}
-                  label={`Copy the ${definition.id} CLI instruction`}
-                  className="copy-full-prompt"
-                  displayText="Copy prompt"
-                  confirmedText="Copy prompt"
-                />
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </section>
-
-    {promptDefinitions.map((definition, definitionIndex) => {
-      const { prompt } = definition;
-      const guideTitleId = `${definition.id}-guide-title`;
-
-      return (
-        <section
-          aria-labelledby={`${definition.id}-prompt-tab`}
-          data-prompt-panel={definition.id}
-          hidden={definitionIndex !== 0}
-          id={`${definition.id}-prompt-panel`}
-          role="tabpanel"
-          tabindex="0"
+    <div class="prompt-tabs" role="tablist" aria-label="Choose a Simplest SDD prompt">
+      {promptDefinitions.map((definition, index) => (
+        <button
+          aria-controls={`${definition.id}-prompt-panel`}
+          aria-selected={index === 0 ? "true" : "false"}
+          data-prompt-tab={definition.id}
+          id={`${definition.id}-prompt-tab`}
+          role="tab"
+          tabindex={index === 0 ? 0 : -1}
+          type="button"
         >
-          <section class="guide-intro" aria-labelledby={guideTitleId}>
-            <div class="guide-intro__content">
-              <div class="guide-intro__heading">
-                <h2 id={guideTitleId}>
-                  The whole <span class="title-highlight title-highlight--orange">prompt</span>, with the{" "}
-                  <span class="title-highlight title-highlight--orange">why</span> attached.
-                </h2>
-                <div class="legend" aria-label="Annotation legend">
-                  <span><AnnotationIcon kind="why" /> Why this part exists</span>
-                  <span><AnnotationIcon kind="reference" /> Inspiration source</span>
-                </div>
-              </div>
-              <div
-                class="prompt-facts"
-                aria-label={`${definition.tabLabel} prompt facts`}
-                data-prompt-summary={definition.id}
-                hidden={definitionIndex !== 0}
-              >
-                <span>{prompt.lines.length} lines</span>
-                <span>{prompt.wordCount.toLocaleString("en-US")} words</span>
-                <span>{prompt.sections.length} explained parts</span>
-              </div>
-            </div>
-          </section>
+          {definition.tabLabel}
+        </button>
+      ))}
+    </div>
 
-          <div class="prompt-layout">
-            <aside class="prompt-map">
-              <ol>
-                {prompt.sections.map((section, index) => (
-                  <li class:list={[section.level === 3 && "prompt-map__subsection"]}>
-                    <a href={`#${section.id}`}>
-                      <span>{String(index + 1).padStart(2, "0")}</span>
-                      {section.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </aside>
-
-            <div class="prompt-sections">
-              {prompt.sections.map((section, index) => {
-                const endLine = section.startLine + section.lines.length - 1;
-                const explanationId = `${section.id}-explanation`;
-                const referenceId = `${section.id}-reference`;
-                const referenceExplanation = section.annotation.reference?.explanation
-                  ?? "This source directly informed the design of this part of the workflow.";
-
-                return (
-                  <article
-                    class:list={["prompt-section", `prompt-section--accent-${(index % 3) + 1}`]}
-                    id={section.id}
-                  >
-                    <header class="prompt-section__header">
-                      <div>
-                        <span class="prompt-section__index">{String(index + 1).padStart(2, "0")}</span>
-                        <h3>{section.title}</h3>
-                        <CopyButton
-                          sectionId={section.id}
-                          label={`Copy link to ${section.title}`}
-                          className="section-copy-button"
-                        />
-                      </div>
-                      <div class="prompt-section__meta">
-                        <span class="line-range">Lines {section.startLine}–{endLine}</span>
-                        <div class="annotation-control" data-annotation-control>
-                          <AnnotationIcon
-                            as="button"
-                            context="control"
-                            kind="why"
-                            aria-controls={explanationId}
-                            aria-expanded="false"
-                            aria-label={`Why ${section.title} exists in the ${definition.id} prompt`}
-                            type="button"
-                          />
-                          <div class="annotation-popover" id={explanationId} role="tooltip">
-                            <span>Why this exists</span>
-                            <p>{section.annotation.explanation}</p>
-                          </div>
-                        </div>
-                        {section.annotation.reference ? (
-                          <div class="annotation-control reference-popover-control">
-                            <AnnotationIcon
-                              as="a"
-                              class="reference-control reference-control--linked"
-                              context="control"
-                              href={section.annotation.reference.url}
-                              kind="reference"
-                              rel="noopener noreferrer"
-                              target="_blank"
-                              aria-describedby={referenceId}
-                              aria-label={`Reference: ${section.annotation.reference.label}`}
-                            />
-                            <div class="annotation-popover" id={referenceId} role="tooltip">
-                              <span>{section.annotation.reference.label}</span>
-                              <p>{referenceExplanation}</p>
-                            </div>
-                          </div>
-                        ) : null}
-                      </div>
-                    </header>
-
-                    <ol class="prompt-lines" start={section.startLine} aria-label={`${section.title} prompt lines`}>
-                      {section.lines.map((line) => (
-                        <li><code>{line || "\u00a0"}</code></li>
-                      ))}
-                    </ol>
-                  </article>
-                );
-              })}
-
-              <div class="prompt-end">
-                <a href="/" class="footer-mark" aria-label="Simplest SDD home">
-                  <AnimatedWordmark variant="compact" decorative />
-                </a>
-                <button class="back-to-top" data-back-to-top type="button">
-                  Back to top <span aria-hidden="true">↑</span>
-                </button>
-                <a href="/about">What is this? <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
+    {promptDefinitions.map((definition, definitionIndex) => (
+      <section
+        aria-labelledby={`${definition.id}-prompt-tab`}
+        class="prompt-panel"
+        data-prompt-panel={definition.id}
+        hidden={definitionIndex !== 0}
+        id={`${definition.id}-prompt-panel`}
+        role="tabpanel"
+        tabindex="0"
+      >
+        <h2 class="sr-only">{definition.tabLabel} prompt</h2>
+        <div class="prompt-summary">
+          <p>{definition.summary}</p>
+          <div class="prompt-links">
+            <a href={definition.rawUrl}>Raw prompt</a>
+            <a href={definition.githubUrl} rel="noopener noreferrer" target="_blank">
+              Source on GitHub <span aria-hidden="true">↗</span>
+            </a>
+            <CopyButton
+              text={definition.instruction}
+              label={`Copy the ${definition.id} CLI instruction`}
+              className="copy-command"
+              displayText="Copy command"
+              confirmedText="Copied"
+            />
           </div>
-        </section>
-      );
-    })}
+        </div>
 
+        <div class="prompt-layout">
+          <nav class="prompt-map" aria-label={`${definition.tabLabel} prompt sections`}>
+            <ol>
+              {definition.prompt.sections.map((section) => (
+                <li class:list={[section.level === 3 && "prompt-map__subsection"]}>
+                  <a href={`#${section.id}`}>
+                    {titleParts(section.title).map((part, index) => (index % 2 ? <code>{part}</code> : part))}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div class="prompt-sections">
+            {definition.prompt.sections.map((section) => {
+              const Heading = section.level === 3 ? "h4" : "h3";
+              const { annotation } = section;
+
+              return (
+                <article class="prompt-section" id={section.id}>
+                  <Heading>
+                    {titleParts(section.title).map((part, index) => (index % 2 ? <code>{part}</code> : part))}
+                  </Heading>
+                  {annotation && (
+                    <p class="prompt-section__why">
+                      {annotation.explanation}
+                      {annotation.reference && (
+                        <>
+                          {" "}Influenced by{" "}
+                          <a href={annotation.reference.url} rel="noopener noreferrer" target="_blank">
+                            {annotation.reference.label}
+                          </a>.
+                        </>
+                      )}
+                    </p>
+                  )}
+                  <ol class="prompt-lines" start={section.startLine} aria-label={`${section.title} prompt lines`}>
+                    {section.lines.map((line) => (
+                      <li><code>{line || " "}</code></li>
+                    ))}
+                  </ol>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    ))}
   </main>
+
+  <SiteFooter />
 
   <script is:inline src="/scripts/how.js" defer></script>
 </BaseLayout>
 
 <style>
-  :global(.how-body) {
-    --page-width: 92rem;
-    background:
-      radial-gradient(circle at 70% 0, #1b1e1f 0, transparent 28rem),
-      var(--bg);
-  }
-
-  main {
-    width: min(100% - 2rem, var(--page-width));
-    margin-inline: auto;
-  }
-
-  .prompt-end a {
-    color: var(--muted);
-    text-decoration: none;
-  }
-
-  .prompt-end a:hover {
-    color: var(--ink);
-  }
-
-  .prompt-end a:focus-visible,
-  .back-to-top:focus-visible,
-  .prompt-actions a:focus-visible,
-  .prompt-map a:focus-visible,
-  .annotation-control button:focus-visible {
-    outline: 1px solid var(--ink);
-    outline-offset: .3rem;
-  }
-
-  .eyebrow {
-    margin: 0 0 1.3rem;
-    color: var(--muted);
-    font: 700 .7rem/1 var(--font-sans);
-    letter-spacing: .16em;
-    text-transform: uppercase;
-  }
-
-  .how-hero h1,
-  .guide-intro h2 {
-    margin: 0;
-    font-weight: 400;
-    letter-spacing: -.05em;
-  }
-
-  .how-hero h1 {
-    font-size: clamp(3.3rem, 7.4vw, 7rem);
-    line-height: .9;
-    text-wrap: pretty;
-  }
-
-  .how-hero {
-    padding-top: 3rem;
-  }
-
-  .guide-intro h2 {
-    line-height: .94;
-  }
-
-  .title-highlight {
-    color: var(--vinaceous-cinnamon);
-  }
-
-  .title-highlight--orange {
-    color: var(--orange);
-  }
-
-  .title-highlight--green {
-    color: var(--dull-viridian-green);
-  }
-
   .prompt-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: 44rem;
-    margin-top: 0;
-    border-top: 1px solid var(--line-strong);
-    border-left: 1px solid var(--line-strong);
-  }
-
-  .prompt-overview {
-    margin-top: 3rem;
-    margin-bottom: 8rem;
+    display: flex;
+    gap: 2rem;
+    border-bottom: 1px solid var(--line);
   }
 
   .prompt-tabs button {
-    min-height: 4.25rem;
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    padding: .9rem 1rem;
+    margin-bottom: -1px;
+    padding: .85rem 0;
     border: 0;
-    border-right: 1px solid var(--line-strong);
-    border-bottom: 1px solid var(--line-strong);
+    border-bottom: 2px solid transparent;
     background: transparent;
     color: var(--muted);
-    font: 650 .82rem/1 var(--font-sans);
-    text-align: left;
+    font: 400 1.15rem/1 var(--font-serif);
     cursor: pointer;
-    transition: background 160ms ease, color 160ms ease;
-  }
-
-  .prompt-tabs button span {
-    color: #606462;
-    font: 600 .62rem/1 var(--font-mono);
+    transition: color 160ms ease, border-color 160ms ease;
   }
 
   .prompt-tabs button:hover {
@@ -620,232 +385,89 @@ const currentRelease = schemaVersions.versions.find(
   }
 
   .prompt-tabs button[aria-selected="true"] {
-    background: var(--ink);
-    color: var(--bg);
-  }
-
-  .prompt-tabs button[aria-selected="true"] span {
-    color: #555957;
-  }
-
-  .prompt-tabs button:focus-visible {
-    position: relative;
-    z-index: 1;
-    outline: 1px solid var(--ink);
-    outline-offset: .25rem;
-  }
-
-  .version-strip {
-    display: grid;
-    grid-template-columns: auto auto auto minmax(0, 1fr);
-    align-items: stretch;
-    gap: 0;
-    margin-top: 3rem;
-    border: 1px solid var(--line);
-    background: rgba(10, 11, 12, .62);
-  }
-
-  .version-strip > div {
-    min-width: 9rem;
-    display: grid;
-    gap: .4rem;
-    align-content: center;
-    padding: 1rem 1.2rem;
-    border-right: 1px solid var(--line);
-  }
-
-  .version-strip span {
-    color: var(--muted);
-    font: 600 .62rem/1 var(--font-sans);
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  .version-strip strong {
-    color: var(--ink-soft);
-    font: 600 .85rem/1 var(--font-mono);
-  }
-
-  .version-strip p {
-    align-self: center;
-    margin: 0;
-    padding: 1rem 1.2rem;
-    color: var(--muted);
-    font: 400 .78rem/1.55 var(--font-sans);
-    text-wrap: pretty;
-  }
-
-  .hero-bottom {
-    display: flex;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding-top: 2rem;
-  }
-
-  .hero-bottom > p {
-    max-width: 48rem;
-    margin: 0;
-    color: var(--ink-soft);
-    font: 400 clamp(1rem, 1.5vw, 1.2rem)/1.7 var(--font-sans);
-  }
-
-  .prompt-actions {
-    width: min(100%, 27.75rem);
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: center;
-    gap: .75rem;
-  }
-
-  .prompt-actions > a,
-  :global(.copy-full-prompt.command-button) {
-    width: 100%;
-    min-height: 2.8rem;
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    justify-content: center;
-    gap: .4rem;
-    padding: .75rem .9rem;
-    margin-left: 0;
-    border: 1px solid var(--line-strong);
-    background: transparent;
-    color: var(--ink-soft);
-    font: 650 .75rem/1 var(--font-sans);
-    text-decoration: none;
-  }
-
-  .prompt-actions > a:nth-child(2) {
-    gap: .4rem;
-  }
-
-  :global(.copy-full-prompt:hover),
-  :global(.copy-full-prompt.command-button--confirmed) {
+    border-bottom-color: var(--accent);
     color: var(--ink);
   }
 
-  :global(.copy-full-prompt .command-labels) {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-  }
-
-  :global(.copy-full-prompt .command-label) {
-    grid-area: 1 / 1;
-    white-space: nowrap;
-    transition:
-      opacity 180ms ease,
-      filter 180ms ease,
-      transform 240ms cubic-bezier(.22, .8, .36, 1);
-  }
-
-  :global(.copy-full-prompt .command-label--idle) {
-    position: relative;
-  }
-
-  :global(.copy-full-prompt .command-label--confirmed) {
-    opacity: 0;
-    filter: blur(.18rem);
-    transform: translateX(-.2rem);
-  }
-
-  :global(.copy-full-prompt.command-button--confirmed .command-label--idle) {
-    opacity: 0;
-    filter: blur(.18rem);
-    transform: translateX(.2rem);
-  }
-
-  :global(.copy-full-prompt.command-button--confirmed .command-label--confirmed) {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateX(0);
-  }
-
-  .prompt-facts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-bottom: 3rem;
-    border-top: 1px solid var(--line-strong);
-    border-left: 1px solid var(--line-strong);
-  }
-
-  [data-prompt-panel][hidden],
-  [data-prompt-summary][hidden] {
+  [data-prompt-panel][hidden] {
     display: none;
   }
 
-  .prompt-facts span {
-    padding: 1rem;
-    border-right: 1px solid var(--line-strong);
-    border-bottom: 1px solid var(--line-strong);
-    color: var(--muted);
-    font: 600 .74rem/1 var(--font-sans);
-    text-align: center;
+  .prompt-panel:focus-visible {
+    outline: none;
   }
 
-  .guide-intro__heading {
+  .prompt-summary {
+    max-width: 44rem;
+    padding: 1.75rem 0 3.5rem;
+  }
+
+  .prompt-summary p {
+    margin: 0;
+    color: var(--ink-soft);
+    font: 400 1rem/1.7 var(--font-sans);
+  }
+
+  .prompt-links {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 3rem;
-    margin-bottom: 3rem;
+    gap: .5rem 1.5rem;
+    margin-top: 1rem;
   }
 
-  .guide-intro h2 {
-    width: 100%;
-    flex: 1;
-    max-width: none;
-    font-size: clamp(2.8rem, 5vw, 5.5rem);
-  }
-
-  .legend {
-    display: grid;
-    gap: .65rem;
+  .prompt-links a,
+  :global(.copy-command.command-button) {
+    width: auto;
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin: 0;
     color: var(--muted);
-    font: 500 .75rem/1.2 var(--font-sans);
+    font: 500 .875rem/1.4 var(--font-sans);
+    text-decoration: none;
   }
 
-  .legend > span {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
+  .prompt-links a:hover,
+  :global(.copy-command.command-button:hover),
+  :global(.copy-command.command-button--confirmed) {
+    color: var(--ink);
+  }
+
+  :global(.copy-command .command-labels) {
+    display: inline-grid;
+  }
+
+  :global(.copy-command .command-label) {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition: opacity 160ms ease;
+  }
+
+  :global(.copy-command .command-label--confirmed),
+  :global(.copy-command.command-button--confirmed .command-label--idle) {
+    opacity: 0;
+  }
+
+  :global(.copy-command.command-button--confirmed .command-label--confirmed) {
+    opacity: 1;
   }
 
   .prompt-layout {
     display: grid;
-    grid-template-columns: minmax(13rem, 18rem) minmax(0, 1fr);
+    grid-template-columns: 13rem minmax(0, 1fr);
     align-items: start;
-    gap: 3rem;
-    padding-bottom: clamp(3rem, 6vw, 5rem);
+    gap: 4rem;
   }
 
   .prompt-map {
     position: sticky;
-    top: 1rem;
-    max-height: calc(100svh - 2rem);
+    top: 1.5rem;
+    max-height: calc(100svh - 3rem);
     overflow-y: auto;
-    padding: .6rem 1.2rem;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    scrollbar-color: color-mix(in srgb, var(--ink) 14%, transparent) transparent;
     scrollbar-width: thin;
-  }
-
-  .prompt-map::-webkit-scrollbar {
-    width: .25rem;
-  }
-
-  .prompt-map::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .prompt-map::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--ink) 14%, transparent);
-  }
-
-  .prompt-map:hover::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--ink) 24%, transparent);
+    scrollbar-color: var(--line) transparent;
   }
 
   .prompt-map ol {
@@ -854,19 +476,27 @@ const currentRelease = schemaVersions.versions.find(
     list-style: none;
   }
 
-  .prompt-map li + li {
-    border-top: 1px solid var(--line);
-  }
-
   .prompt-map a {
     position: relative;
-    display: grid;
-    grid-template-columns: 1.65rem 1fr;
-    gap: .5rem;
-    padding: .68rem 0;
+    display: block;
+    padding: .32rem 0 .32rem .85rem;
     color: var(--muted);
-    font: 500 .72rem/1.35 var(--font-sans);
+    font: 400 .8rem/1.35 var(--font-sans);
     text-decoration: none;
+  }
+
+  .prompt-map a::before {
+    position: absolute;
+    top: .3rem;
+    bottom: .3rem;
+    left: 0;
+    width: 1px;
+    background: var(--line);
+    content: "";
+  }
+
+  .prompt-map__subsection a {
+    padding-left: 1.6rem;
   }
 
   .prompt-map a:hover,
@@ -875,162 +505,64 @@ const currentRelease = schemaVersions.versions.find(
   }
 
   .prompt-map a[aria-current="location"]::before {
-    position: absolute;
-    top: .65rem;
-    bottom: .65rem;
-    left: -.55rem;
-    width: 1px;
-    background: var(--ink);
-    content: "";
+    width: 2px;
+    background: var(--accent);
   }
 
-  .prompt-map a span {
-    color: #5f6361;
+  .prompt-map code,
+  .prompt-section h3 code,
+  .prompt-section h4 code {
     font-family: var(--font-mono);
-    font-size: .63rem;
-  }
-
-  .prompt-map__subsection a {
-    padding-left: .7rem;
+    font-size: .85em;
   }
 
   .prompt-sections {
     min-width: 0;
     display: grid;
-    gap: 3rem;
+    gap: 3.5rem;
   }
 
   .prompt-section {
-    --tone: var(--vinaceous-cinnamon);
     min-width: 0;
-    scroll-margin-top: 1rem;
-    border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--line));
-    background:
-      linear-gradient(135deg, color-mix(in srgb, var(--tone) 10%, transparent), transparent 34rem),
-      var(--surface);
+    scroll-margin-top: 1.5rem;
   }
 
-  .prompt-section--accent-1 { --tone: var(--vinaceous-cinnamon); }
-  .prompt-section--accent-2 { --tone: var(--orange); }
-  .prompt-section--accent-3 { --tone: var(--dull-viridian-green); }
-
-  .prompt-section__header {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding: 1rem 1.15rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line));
-  }
-
-  .prompt-section__header > div:first-child {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .prompt-section__index {
-    width: 2rem;
-    flex: 0 0 auto;
-    color: var(--tone);
-    font: 700 .68rem/1 var(--font-mono);
-  }
-
-  .prompt-section__header h3 {
+  .prompt-section h3,
+  .prompt-section h4 {
     margin: 0;
-  }
-
-  .prompt-section__header h3 {
     overflow-wrap: anywhere;
     color: var(--ink);
-    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-family: var(--font-serif);
     font-weight: 400;
-    line-height: 1.2;
+    line-height: 1.25;
   }
 
-  .prompt-section__meta {
-    display: flex;
-    align-items: center;
-    gap: .45rem;
+  .prompt-section h3 {
+    font-size: 1.45rem;
+    letter-spacing: -.01em;
   }
 
-  .line-range {
-    margin-right: .3rem;
+  .prompt-section h4 {
+    font-size: 1.15rem;
+  }
+
+  .prompt-section__why {
+    max-width: 44rem;
+    margin: .5rem 0 0;
     color: var(--muted);
-    font: 600 .65rem/1 var(--font-mono);
-    white-space: nowrap;
-  }
-
-  .annotation-control {
-    position: relative;
-  }
-
-  .annotation-popover {
-    position: absolute;
-    z-index: 5;
-    top: calc(100% + .65rem);
-    right: 0;
-    width: min(24rem, calc(100vw - 3rem));
-    padding: 1rem;
-    border: 1px solid color-mix(in srgb, var(--tone) 65%, var(--line));
-    background: var(--black);
-    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .45);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-.3rem);
-    transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
-    pointer-events: none;
-  }
-
-  .annotation-control:hover .annotation-popover,
-  .annotation-control:focus-within .annotation-popover,
-  .annotation-control--open .annotation-popover {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-    pointer-events: auto;
-  }
-
-  .annotation-popover span {
-    display: block;
-    margin-bottom: .6rem;
-    color: var(--tone);
-    font: 700 .64rem/1 var(--font-sans);
-    letter-spacing: .12em;
-    text-transform: none;
-  }
-
-  .annotation-popover p {
-    margin: 0;
-    color: var(--ink-soft);
-    font: 400 .82rem/1.55 var(--font-sans);
-    text-transform: none;
+    font: 400 .95rem/1.65 var(--font-sans);
   }
 
   .prompt-lines {
-    padding: .8rem 0 1rem 4rem;
-    margin: 0;
-    overflow-x: hidden;
-    color: #626765;
-    font: 500 .68rem/1.65 var(--font-mono);
+    margin: 1.1rem 0 0;
+    padding: 1rem 1.25rem 1rem 3.75rem;
+    background: var(--surface);
+    color: #5c605e;
+    font: 500 .74rem/1.7 var(--font-mono);
   }
 
   .prompt-lines li {
-    min-width: 0;
-    padding: .05rem 1.2rem .05rem .8rem;
-    border-left: 2px solid transparent;
-  }
-
-  .prompt-lines li::marker {
-    color: #525654;
-  }
-
-  .prompt-lines li:hover {
-    border-left-color: var(--tone);
-    background: color-mix(in srgb, var(--tone) 8%, transparent);
+    padding-left: .6rem;
   }
 
   .prompt-lines code {
@@ -1041,167 +573,24 @@ const currentRelease = schemaVersions.versions.find(
     white-space: pre-wrap;
   }
 
-  .prompt-end {
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 2rem;
-    margin-top: -.625rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-  }
-
-  .back-to-top {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    font: 400 .78rem/1 var(--font-sans);
-    cursor: pointer;
-    transition: color 180ms ease;
-  }
-
-  .back-to-top:hover {
-    color: var(--ink);
-  }
-
-  .prompt-end > a:last-child {
-    justify-self: end;
-    font: 600 .75rem/1 var(--font-sans);
-  }
-
-  .footer-mark {
-    width: fit-content;
-    display: inline-block;
-    justify-self: start;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  @media (max-width: 980px) {
-    .guide-intro__heading {
-      flex-direction: column;
-    }
-
+  @media (max-width: 860px) {
     .prompt-layout {
       grid-template-columns: 1fr;
     }
 
     .prompt-map {
-      position: relative;
-      top: auto;
-      max-height: none;
-    }
-
-    .prompt-map ol {
-      columns: 2;
-      column-gap: 2rem;
-    }
-
-    .prompt-map li {
-      break-inside: avoid;
-    }
-
-    .version-strip {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .version-strip > div {
-      min-width: 0;
-    }
-
-    .version-strip p {
-      grid-column: 1 / -1;
-      border-top: 1px solid var(--line);
-    }
-  }
-
-  @media (max-width: 680px) {
-    .how-hero h1 {
-      font-size: clamp(3rem, 14vw, 5rem);
-    }
-
-    .prompt-tabs button {
-      min-height: 3.7rem;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: .45rem;
-      padding: .8rem;
-    }
-
-    .version-strip {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .prompt-actions {
-      width: 100%;
-      grid-template-columns: 1fr;
-    }
-
-    .prompt-actions > a,
-    :global(.copy-full-prompt.command-button) {
-      justify-content: center;
-    }
-
-    .prompt-facts {
-      grid-template-columns: 1fr;
-    }
-
-    .prompt-map ol {
-      columns: 1;
-    }
-
-    .prompt-section__header {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-
-    .prompt-section__meta {
-      width: 100%;
-      justify-content: flex-end;
-    }
-
-    .line-range {
-      margin-right: auto;
-    }
-
-    .annotation-control {
-      position: static;
-    }
-
-    .annotation-popover {
-      top: calc(100% - .35rem);
-      right: 1rem;
-      left: 1rem;
-      width: auto;
+      display: none;
     }
 
     .prompt-lines {
-      padding-left: 3.2rem;
-    }
-
-    .prompt-end {
-      grid-template-columns: 1fr auto;
-      gap: 1.25rem;
-    }
-
-    .back-to-top {
-      grid-column: 1 / -1;
-      grid-row: 1;
-      justify-self: center;
-    }
-
-    .prompt-end .footer-mark,
-    .prompt-end > a:last-child {
-      grid-row: 2;
+      padding-left: 2.75rem;
+      margin-inline: -1rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .annotation-popover,
-    :global(.copy-full-prompt .command-label) {
+    .prompt-tabs button,
+    :global(.copy-command .command-label) {
       transition: none;
     }
   }

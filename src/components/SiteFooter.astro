@@ -1,0 +1,44 @@
+---
+import AnimatedWordmark from "./AnimatedWordmark.astro";
+---
+
+<footer class="site-footer">
+  <a class="site-footer__mark" href="/" aria-label="Simplest SDD home">
+    <AnimatedWordmark variant="compact" decorative />
+  </a>
+  <a href="https://github.com/marcebollin/simplest-sdd" rel="noopener noreferrer" target="_blank">
+    GitHub <span aria-hidden="true">↗</span>
+  </a>
+</footer>
+
+<style>
+  .site-footer {
+    width: min(100% - 2rem, var(--page-width));
+    margin: 6rem auto 0;
+    padding-block: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  a {
+    color: var(--muted);
+    font: 500 .85rem/1 var(--font-sans);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  a:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: .3rem;
+  }
+
+  .site-footer__mark {
+    color: var(--ink);
+  }
+</style>

@@ -1,9 +1,6 @@
-const annotationControls = [...document.querySelectorAll("[data-annotation-control]")];
 const promptTabs = [...document.querySelectorAll("[data-prompt-tab]")];
 const promptPanels = [...document.querySelectorAll("[data-prompt-panel]")];
-const promptSummaries = [...document.querySelectorAll("[data-prompt-summary]")];
 const promptMapLinks = [...document.querySelectorAll(".prompt-map a[href^='#']")];
-const backToTopButtons = [...document.querySelectorAll("[data-back-to-top]")];
 
 function syncPromptMap() {
   const activePanel = promptPanels.find((panel) => !panel.hidden);
@@ -40,8 +37,7 @@ function syncPromptMap() {
 
   const mapRect = promptMap.getBoundingClientRect();
   const linkRect = activeLink.getBoundingClientRect();
-  const mapHeading = promptMap.querySelector(":scope > p");
-  const topBoundary = mapRect.top + (mapHeading?.offsetHeight ?? 0) + 12;
+  const topBoundary = mapRect.top + 12;
   const bottomBoundary = mapRect.bottom - 12;
 
   if (linkRect.top < topBoundary) {
@@ -61,17 +57,11 @@ function schedulePromptMapSync() {
   });
 }
 
-function closeAnnotation(control) {
-  control.classList.remove("annotation-control--open");
-  control.querySelector("button")?.setAttribute("aria-expanded", "false");
-}
-
 function activatePrompt(promptId, { updateUrl = true } = {}) {
   const nextTab = promptTabs.find((tab) => tab.dataset.promptTab === promptId);
   const nextPanel = promptPanels.find((panel) => panel.dataset.promptPanel === promptId);
   if (!nextTab || !nextPanel) return;
 
-  annotationControls.forEach(closeAnnotation);
   promptTabs.forEach((tab) => {
     const active = tab === nextTab;
     tab.setAttribute("aria-selected", String(active));
@@ -79,9 +69,6 @@ function activatePrompt(promptId, { updateUrl = true } = {}) {
   });
   promptPanels.forEach((panel) => {
     panel.hidden = panel !== nextPanel;
-  });
-  promptSummaries.forEach((summary) => {
-    summary.hidden = summary.dataset.promptSummary !== promptId;
   });
   schedulePromptMapSync();
 
@@ -112,40 +99,11 @@ promptTabs.forEach((tab, index) => {
   });
 });
 
-annotationControls.forEach((control) => {
-  const button = control.querySelector("button");
-  if (!button) return;
-
-  button.addEventListener("click", () => {
-    const willOpen = !control.classList.contains("annotation-control--open");
-    annotationControls.forEach(closeAnnotation);
-    control.classList.toggle("annotation-control--open", willOpen);
-    button.setAttribute("aria-expanded", String(willOpen));
-  });
-});
-
-document.addEventListener("click", (event) => {
-  if (event.target instanceof Element && event.target.closest("[data-annotation-control]")) return;
-  annotationControls.forEach(closeAnnotation);
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
-  annotationControls.forEach(closeAnnotation);
-});
-
 const hashTarget = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
 const hashPanel = hashTarget?.closest("[data-prompt-panel]")?.dataset.promptPanel;
 const queryPrompt = new URLSearchParams(window.location.search).get("prompt");
 const initialPrompt = hashPanel || queryPrompt || "init";
 activatePrompt(initialPrompt, { updateUrl: false });
-
-backToTopButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    window.scrollTo({ top: 0, behavior });
-  });
-});
 
 window.addEventListener("scroll", schedulePromptMapSync, { passive: true });
 window.addEventListener("resize", schedulePromptMapSync);
