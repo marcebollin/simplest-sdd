@@ -1,6 +1,6 @@
 ## The Workflow Contract
 
-Install one small skill in the project's vocabulary. Decisions are written for agents: people consult a decision by asking the agent, not by reading the file. Store each lasting business or design rule once, as terse Markdown with no HTML.
+Install one small skill in the project's vocabulary. Prefer enforceable decisions in the project’s existing code, lint, tests and CI. Store only remaining gaps as terse Markdown with no HTML. Keep the library small. People consult a decision by asking the agent.
 
 ### `AGENTS.md` Section
 
@@ -9,11 +9,11 @@ Preserve the project's instructions and add this route.
 ```markdown
 ## Product decisions and reuse
 
-For features, fixes, validation reviews and improvements, design-system work, questions about product intent, or conversations that settle a rule or change how we work, start at the [decision skill](.agents/skills/spec-library/SKILL.md).
+Use the [decision skill](.agents/skills/spec-library/SKILL.md) for features, fixes, design, product intent, settled decisions, recurring feedback, validation improvements and reviews of validation, regressions, reuse or simplification.
 
 **Extend before you build.** Look for a component, flow or rule that already does the job. Inspect its callers and preserve the behavior its existing users rely on.
 
-A clear request can proceed immediately. Ask about an open choice only when its answer changes the outcome.
+Enforce settled rules with project checks and save only gaps. Ask when a consequential product or design choice remains open.
 ```
 
 ### Audience and Communication
@@ -26,11 +26,11 @@ Keep a short reply brief in `AGENTS.md`, or link from there to existing guidance
 .agents/skills/spec-library/
   SKILL.md                  lookup, actions and Project practice
   workflows/change.md       implement and verify
-  workflows/validation.md   review or improve the project’s checks
-  workflows/record.md       record a decision and check the graph
+  workflows/validation.md   validation, regressions and simplification
+  workflows/record.md       enforce a decision or keep a fallback
   workflows/design-lint.md  optional Outtrue setup
   DECISIONS.md              one line per record under Business and Design
-  records/<ID>.md           one rule
+  records/<ID>.md           one remaining constraint
 ```
 
 Nothing else belongs in the library: no HTML, topic maps, images, evidence pages or archives. Install the files below. Preserve supported frontmatter fields and invocation policy on update. Once the index exists, turn the `DECISIONS.md` mention in the lookup step into a relative link. An empty library has no index or records.
@@ -39,9 +39,9 @@ Nothing else belongs in the library: no HTML, topic maps, images, evidence pages
 
 ### Project Practice
 
-Use **Map the checks** in `workflows/validation.md` to adapt Project practice. Replace the placeholder with a short route from each important risk to a verified command or manual procedure, what success looks like and when broader checks run. Link existing guidance to avoid duplication. Distinguish required checks from optional ones and flag any mismatch with actual enforcement.
+Replace the placeholder using **Map the checks** in `workflows/validation.md`. Identify the project’s most consequential failures from real consumers, incidents and recovery costs. Verify assumptions with the project or user before treating them as decisions. Link existing guidance and flag any mismatch with actual enforcement.
 
-Respect explicit project policy, including an intentional test-free approach. Keep existing tools and recurring guidance. The skill sets no implementation order, testing framework, CI provider or coverage target. Review and improvement requests use the same workflow. Install or update alone only documents existing checks, apart from separately authorized setup.
+Respect explicit project policy, including an intentional test-free approach. Keep existing tools, local policy and recurring guidance that still needs judgment. Init maps checks and suggests improvements. Update also audits implementation and migrates rules. Follow explicit requests and standing permissions for additional work.
 
 ### Design Lint Adoption
 

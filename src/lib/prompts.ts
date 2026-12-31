@@ -22,7 +22,7 @@ export const prompts = {
   init: renderPrompt(initRaw, contract, values),
   update: renderPrompt(updateRaw, contract, {
     ...values,
-    detectedState: "Run `npx simplest-sdd@latest update` in the target repository for its file inventory and cleanup instructions."
+    detectedState: "Run `npx simplest-sdd@latest update` in the target repository for an audit of the installed templates, decision graph and possible validation sources."
   }),
   remove: renderPrompt(removeRaw, "", values)
 };

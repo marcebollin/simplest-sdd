@@ -9,6 +9,7 @@ import { checkGraph, outsideLayout } from "./check-graph.mjs";
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = readJson(path.join(packageRoot, "package.json"));
 const versions = readJson(path.join(packageRoot, "schema", "versions.json"));
+const skillSource = file => readText(path.join(packageRoot, "prompts", "spec-library", file));
 
 const commands = new Set(["init", "update", "remove", "check"]);
 const retiredReportPaths = [
@@ -58,7 +59,7 @@ function main() {
   const template = readText(path.join(packageRoot, "prompts", `${parsed.command}.md`));
   const contract = parsed.command === "remove" ? "" : assembleContract(
     readText(path.join(packageRoot, "prompts", "contract.md")),
-    file => readText(path.join(packageRoot, "prompts", "spec-library", file))
+    skillSource
   );
   const values = {
     packageVersion: packageJson.version,
@@ -67,7 +68,10 @@ function main() {
   if (parsed.command !== "init") {
     const state = detectState(cwd, parsed.command);
     values.detectedState = formatDetectedState(state);
-    if (parsed.command === "update") values.versionHistory = formatVersionHistory(versions, state.skillVersion);
+    if (parsed.command === "update") {
+      values.detectedState += auditInstallation(state, values, contract);
+      values.versionHistory = formatVersionHistory(versions, state.skillVersion);
+    }
   }
 
   print(renderPrompt(template, contract, values).trimEnd());
@@ -162,7 +166,7 @@ function inspectLibrary(cwd, source) {
     skill: skillText ? `found (${skillVersion})` : describePath(path.join(library, "SKILL.md")),
     hasReportingInstructions: /codex-usage|simplest-sdd(?:@[\w.-]+)? analytics|humanEvaluations|executions?\.jsonl?\b/i.test(skillText ?? ""),
     decisions: describePath(path.join(library, "DECISIONS.md")),
-    records: countDocuments(path.join(library, "records"), /\.md$/i),
+    records: [...filesUnder(path.join(library, "records"), "records/")].filter(file => /\.md$/i.test(file)).sort(),
     topics: countDocuments(path.join(library, "topics"), /\.md$/i),
     html: countDocuments(library, /\.html?$/i),
     missingWorkflows: skillFiles.filter(file => file.startsWith("workflows/") && !safeLstat(path.join(library, file))),
@@ -180,6 +184,73 @@ function inspectLibrary(cwd, source) {
       templates: describePath(path.join(library, "templates"))
     }
   };
+}
+
+// Compare the shipped instructions, excluding the project-owned section, the
+// optional index link and frontmatter extensions. A difference is a review
+// candidate, never permission to overwrite local instructions.
+function comparable(file, text) {
+  const normalized = text.replace(/\r\n/g, "\n").trim();
+  if (file !== "SKILL.md") return normalized;
+  return normalized.split(/^## Project practice\s*$/m, 1)[0]
+    .replace(/^---\n([\s\S]*?)\n---\n/, (_, fields) =>
+      fields.split("\n").filter(line => /^(name|description):/.test(line)).join("\n") + "\n")
+    .replace(/\[[^\]\n]+\]\((?:\.\/)?DECISIONS\.md\)/g, "`DECISIONS.md`")
+    .trimEnd();
+}
+
+function auditInstallation({ cwd, libraries }, values, contract) {
+  const lines = ["", "", "## Update audit", "",
+    "Compare differences before merging. Project practice and local policies belong to the project.", ""];
+  const guide = path.join(cwd, "AGENTS.md");
+  if (safeLstat(guide)?.isFile()) {
+    const route = contract.match(/```markdown\n(## Product decisions and reuse[\s\S]*?)\n```/)?.[1];
+    if (!route || !safeRead(guide)?.replace(/\r\n/g, "\n").includes(route)) {
+      lines.push("- Review the missing or customized `AGENTS.md` route.");
+    }
+  }
+  for (const { source, skill, missingWorkflows } of libraries) {
+    if (skill === "missing" && missingWorkflows.length === skillFiles.length - 1) continue;
+    const changed = [];
+    for (const file of skillFiles) {
+      const target = path.join(cwd, source, file);
+      const stat = safeLstat(target);
+      if (!stat) continue;
+      const installed = stat.isFile() ? safeRead(target) : null;
+      const expected = renderPrompt(skillSource(file), "", values);
+      if (installed === null || comparable(file, installed) !== comparable(file, expected)) changed.push(file);
+      if (file === "SKILL.md" && installed !== null) {
+        const practice = text => text.replace(/\r\n/g, "\n").split(/^## Project practice\s*$/m)[1]?.trim();
+        if (!practice(installed) || practice(installed) === practice(expected)) {
+          lines.push(`- \`${source}/SKILL.md\`: Project practice missing or still a placeholder`);
+        }
+      }
+    }
+    lines.push(`- Different or unreadable templates in \`${source}\`: ${listOrNone(changed)}`);
+  }
+
+  if (safeLstat(path.join(cwd, ".agents/skills/spec-library"))?.isDirectory()) {
+    try {
+      const { errors } = checkGraph(cwd);
+      lines.push(`- Canonical graph before migration: ${errors.length} issue(s)`,
+        ...errors.slice(0, 20).map(error => "  - " + error));
+      if (errors.length > 20) lines.push("  - Run check for the full list.");
+    } catch (error) {
+      lines.push(`- Canonical graph unavailable: ${error.message}`);
+    }
+  }
+
+  // Surface starting points without executing the target's code or treating
+  // the presence of a manifest as evidence that a check actually runs.
+  const candidates = existing(cwd, [
+    "package.json", "Makefile", "pyproject.toml", "Cargo.toml", "go.mod", "pom.xml", "build.gradle",
+    "scripts/check.sh", ".gitlab-ci.yml", ".circleci/config.yml", "Jenkinsfile", "azure-pipelines.yml"
+  ]);
+  const jobs = [...filesUnder(path.join(cwd, ".github/workflows"), ".github/workflows/")]
+    .filter(file => /\.ya?ml$/i.test(file)).sort();
+  lines.push(`- Possible validation sources (unverified): ${listOrNone([...candidates, ...jobs])}`,
+    "", "The CLI ran no project commands. Audit the implementation and actual check selection even if nothing above differs.");
+  return lines.join("\n");
 }
 
 function describeClaude(filePath) {
@@ -240,7 +311,8 @@ function formatDetectedState(state) {
       "",
       `- \`${library.source}/SKILL.md\`: ${library.skill}`,
       `- decision file \`DECISIONS.md\`: ${library.decisions}`,
-      `- decision records in \`records/\`: ${library.records}`,
+      `- decision records in \`records/\`: ${library.records.length}`,
+      ...library.records.map(file => `  - \`${file}\``),
       `- retired topic maps in \`topics/\`: ${library.topics}`,
       `- HTML files in the library: ${library.html}`,
       `- missing workflows: ${listOrNone(library.missingWorkflows)}`,
@@ -266,7 +338,8 @@ function formatDetectedState(state) {
 }
 
 function containsRetiredReport(directory) {
-  for (const name of fileNamesUnder(directory)) {
+  for (const file of filesUnder(directory)) {
+    const name = path.posix.basename(file);
     // Recovery copies may have a numeric suffix before or after the extension.
     if (retiredReportNames.has(name.replace(/\.\d+(?=\.jsonl?$|$)/, ""))) return true;
   }
@@ -283,7 +356,8 @@ function listOrNone(items) {
 
 function countDocuments(directory, pattern) {
   let count = 0;
-  for (const name of fileNamesUnder(directory)) {
+  for (const file of filesUnder(directory)) {
+    const name = path.posix.basename(file);
     if (pattern.test(name)) count += 1;
   }
   return count;
@@ -291,7 +365,8 @@ function countDocuments(directory, pattern) {
 
 function countFeatureDocuments(directory) {
   const counts = { business: 0, technical: 0, plan: 0 };
-  for (const name of fileNamesUnder(directory)) {
+  for (const file of filesUnder(directory)) {
+    const name = path.posix.basename(file);
     const featureDocument = /^(business|technical|plan)\.(?:html|md)$/.exec(name);
     if (featureDocument) counts[featureDocument[1]] += 1;
   }
@@ -360,7 +435,7 @@ function parseVersion(version) {
   return match ? match.slice(1).map(Number) : null;
 }
 
-function* fileNamesUnder(root) {
+function* filesUnder(root, prefix = "") {
   if (!safeLstat(root)?.isDirectory()) return;
   let entries;
   try {
@@ -370,8 +445,8 @@ function* fileNamesUnder(root) {
     throw error;
   }
   for (const entry of entries) {
-    if (entry.isDirectory()) yield* fileNamesUnder(path.join(root, entry.name));
-    else if (entry.isFile()) yield entry.name;
+    if (entry.isDirectory()) yield* filesUnder(path.join(root, entry.name), `${prefix}${entry.name}/`);
+    else if (entry.isFile()) yield prefix + entry.name;
   }
 }
 
@@ -386,9 +461,9 @@ Usage:
 
 Commands:
   init     Print agent instructions for installing the simplest-sdd decision library.
-  update   Print agent instructions for migrating an existing simplest-sdd setup.
+  update   Audit installed files and print instructions to verify implementation and migrate rules.
   remove   Print agent instructions for conservatively removing simplest-sdd configuration.
-  check    Validate decision links, IDs and reachability in the installed graph.
+  check    Validate decision links, IDs, enforcement gaps and graph reachability.
 
 Options:
   --cwd <path>   Inspect a project directory before printing instructions. Defaults to the current directory.

@@ -1,0 +1,7 @@
+{
+  "name": "sd2-reading-list",
+  "private": true,
+  "scripts": {
+    "test": "node verify.mjs"
+  }
+}

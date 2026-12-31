@@ -10,27 +10,29 @@ import { skillSources } from "../lib/skill-sources";
 const steps = [
   {
     title: "Find the rule and its consumers",
-    description: "The agent starts in Business for a product promise or Design for a shared component, token or interaction. A feature can touch both. It opens the records that match the request. Their links and actual callers show which other lists, sites or customers could be affected."
+    description: "The agent inspects the code, its callers and checks. Business covers product promises. Design also preserves what readers should understand when a component test alone cannot tell."
   },
   {
     title: "Reuse what fits",
     description: "A partner site that needs a compact card can use the existing card’s size option. The agent asks only if the choice changes a product promise or another consumer’s behavior."
   },
   {
-    title: "Verify the change and record the decision",
-    description: "The agent checks affected consumers and adds a test only when an important regression would otherwise go unnoticed. A new promise or design agreement updates its owning record and the check that supports it. A fix that restores an existing rule can cite its ID."
+    title: "Make violations fail",
+    description: "The agent looks for a boundary or type that prevents the mistake. Otherwise it extends an existing lint rule or test, checks that a violation fails and verifies the valid case. If coverage is missing or weak, it suggests a specific improvement."
   }
 ];
 
 const conversationExamples = [
-  ["“Partner lists use the same item card.”", "The agent adds the partner list to the shared-card record in Design. The record keeps its ID, its reason and the sizes each list can use."],
-  ["“When a card changes, check both sizes.”", "This is a recurring instruction for the team. The agent adds it once to Project practice in SKILL.md and uses it the next time a card changes."],
+  ["“Partner lists use the same item card.”", "The agent checks whether the component boundary covers the partner list. If a custom card would pass validation, it suggests a lint rule and keeps the gap under Design."],
+  ["“When a card changes, check both sizes.”", "The agent checks whether CI selects both cases on shared edits. If it does, the team needs no written reminder."],
+  ["“Readers should know where to open an item.”", "A test proves the link opens the right item. The agent keeps a manual check for whether readers can find that link on a narrow screen."],
   ["“Could we try an extra-small card?”", "The agent can explore the idea. The suggestion stays in the conversation until someone settles the product rule."]
 ];
 
 const activationTriggers = [
   "A feature or fix that affects product behavior",
-  "A request to review or improve validation for a feature or project",
+  "A review of validation, recent regressions or simplification opportunities",
+  "A request to strengthen a project’s checks",
   "A shared choice about tokens, components, accessibility or interaction",
   "A request that may conflict with a recorded rule, or extend one",
   "Anything new that an existing component, flow, or rule might already cover",
@@ -51,8 +53,8 @@ CLAUDE.md                         # imports AGENTS.md
 .agents/skills/spec-library/
   SKILL.md                        # lookup and project practice
   workflows/change.md             # implement and verify a request
-  workflows/validation.md         # review or improve project checks
-  workflows/record.md             # save and check a decision
+  workflows/validation.md         # validation, regressions and simplification
+  workflows/record.md             # enforce a decision or record the gap
   workflows/design-lint.md        # optional design-lint setup
   DECISIONS.md                    # one line per record: Business, Design
   records/DES-001.md              # one shared-card decision
@@ -68,16 +70,14 @@ CLAUDE.md                         # imports AGENTS.md
 
   <main class="doc">
     <header class="doc-hero" id="why">
-      <h1>Why record product decisions?</h1>
+      <h1>How can a project enforce decisions?</h1>
       <p class="doc-lead">
-        Code shows how a feature works today. A short decision tells the agent who relies on it and why.
-        Simplest SDD saves those agreements under Business or Design so later sessions can reuse them.
+        Simplest SDD puts decisions into the checks your project already runs. Written rules cover the gaps.
       </p>
       <p>
-        A technical spec written last month may already describe a component that has moved or been replaced,
-        and an agent can read the current implementation directly. The reason for a rule is harder to recover.
-        A CSV writer tells an agent which columns it exports. A decision tells it that partner spreadsheets
-        depend on those columns appearing in that order.
+        Suppose partner spreadsheets depend on the order of CSV columns. An export test can name that
+        dependency and reject a reordered header. The agent verifies that swapping two columns breaks
+        the test and restoring them fixes it. The check protects the agreement on future changes.
       </p>
     </header>
 
@@ -93,8 +93,8 @@ CLAUDE.md                         # imports AGENTS.md
           ))}
         </ol>
         <p>
-          A record is a stable ID, a status and the rule, with optional lines for why, scope, the check that
-          verifies it and related records. It is written for the agent; to learn about a decision, ask the agent.
+          A remaining record has a stable ID, a status, the rule and a <code>Gap</code> line explaining
+          what automation misses. It can also name the reason, scope, checks and related records.
         </p>
       </div>
     </section>
@@ -130,9 +130,13 @@ CLAUDE.md                         # imports AGENTS.md
           already covers the change.
         </p>
         <p>
-          You can ask for more at any time: <em>grill me</em> for an interview through every open
-          decision, <em>why does it work this way?</em> for an answer from the record,
-          or <em>review reuse</em> for a sweep of duplicated business rules.
+          Ask <em>“Review recent regressions”</em> to trace a reported failure to a missing or weakened check.
+          Ask <em>“Review simplification opportunities”</em> to find unnecessary code or instructions and
+          learn how to prove a removal safe. Both reviews leave your files untouched.
+        </p>
+        <p>
+          <em>“Grill me”</em> explores open choices. <em>“Why does it work this way?”</em> cites the
+          source of a decision. <em>“Review reuse”</em> compares consumers that might share a rule.
         </p>
       </div>
     </section>
@@ -150,7 +154,7 @@ CLAUDE.md                         # imports AGENTS.md
           <CopyInstruction
             label="Update"
             action="update"
-            description="Keeps existing decisions and project practices, and converts libraries from older versions."
+            description="Audits the implementation, checks and instructions even on a repeat update. Migrates older rules and reports the evidence or remaining gap for each."
           />
           <CopyInstruction
             label="Remove"
@@ -166,7 +170,7 @@ CLAUDE.md                         # imports AGENTS.md
         </p>
         <p>
           You can also let the agent maintain lint rules for Business, Design or both. When you settle a
-          decision a linter can check, it adds or updates the rule in the same session and names it in the record.
+          decision a linter can check, the agent verifies accepted and rejected cases before removing a redundant record.
         </p>
         <p>To read exactly what each instruction tells the agent, see <a href="/how">How it works</a>.</p>
       </div>
@@ -177,13 +181,13 @@ CLAUDE.md                         # imports AGENTS.md
       <div class="doc-body">
         <pre><code>{projectTree}</code></pre>
         <p>
-          <strong>SKILL.md</strong> routes requests and holds the team’s verification commands and design-lint
+          <strong>SKILL.md</strong> routes requests and holds the team’s biggest risks, verification commands and design-lint
           preference. <code>AGENTS.md</code> points the agent to it and holds the team’s communication guidance.
           Claude reads the same instructions through its compatibility link.
         </p>
         <p>
-          <strong>DECISIONS.md</strong> appears with the first decision and lists one line per record under
-          Business and Design. Each record holds the rule, its scope and the check that verifies it.
+          <strong>DECISIONS.md</strong> appears with the first uncovered rule. It lists the remaining records under
+          Business and Design and disappears when every rule is enforced.
         </p>
         <details>
           <summary>Example decision index</summary>

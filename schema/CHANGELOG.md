@@ -2,6 +2,19 @@
 
 This changelog tracks the installed simplest-sdd schema. Workflow releases advance the schema version; CLI-only releases may leave it unchanged.
 
+## 0.29.0 - 2026-12-31
+
+- Update inspects installed workflows, graph issues and likely validation entry points. The agent audits the implementation and recent failures even with a current marker or no records. Older layouts migrate directly.
+- Compare expectations with the prior promise when tests, schemas or CI change. Retain gaps for skipped or unverified coverage. Preserve design intent that needs human judgment.
+- Ask for a read-only review of recent regressions or simplification opportunities. The smaller skill links to four workflows and keeps consequential risks in Project practice.
+- Report observable before and after behavior. Evidence stays outside the library.
+
+## 0.28.0 - 2026-12-31
+
+- Enforce settled decisions and recurring corrections through the project's existing boundaries, types, lint, tests and CI where practical. Suggest specific improvements for gaps.
+- Update audits every live rule, including those in otherwise current libraries. Verify allowed and rejected cases before removing redundant specs. Report each rule, its destination, evidence and remaining gaps.
+- Retained records need a nonempty `- Gap:` line. The graph check rejects missing explanations. Project validation proves the actual behavior.
+
 ## 0.27.0 - 2026-12-15
 
 - Route validation reviews and improvements to a dedicated workflow. Match the evidence to the failure and verify that a broken case fails the intended check.

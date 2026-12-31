@@ -1,0 +1,109 @@
+<button class="example" type="button" aria-haspopup="dialog" aria-controls="decision-demo">
+  Try an example <span aria-hidden="true">↗</span>
+</button>
+
+<dialog id="decision-demo" aria-labelledby="demo-title">
+  <form method="dialog"><button aria-label="Close example" autofocus>×</button></form>
+  <p class="eyebrow">Reading list · DES-002</p>
+  <h2 id="demo-title">“Every card should open the article I selected.”</h2>
+  <p>The agent adds a check for article 42 in each list. Try changing the compact link in a later edit.</p>
+  <ul aria-label="Checked destinations"></ul>
+  <p class="result" role="status"></p>
+  <button class="toggle" type="button">Break compact links</button>
+</dialog>
+
+<script>
+  import { library, search, partner } from "../../examples/reading-list/cards.mjs";
+
+  const demo = document.querySelector<HTMLDialogElement>("#decision-demo")!;
+  const toggle = demo.querySelector<HTMLButtonElement>(".toggle")!;
+  const item = { id: "42", title: "A day in Kyoto" };
+  let broken = false;
+
+  function showResult() {
+    const lists = [["Library", library], ["Search", search], ["Partner", partner]] as const;
+    const rows = lists.map(([name, render]) => {
+      const card = render(item);
+      const href = broken && card.size === "compact" ? "/items/0" : card.href;
+      const row = document.createElement("li");
+      const target = document.createElement("code");
+      const status = document.createElement("strong");
+      target.textContent = href;
+      status.textContent = href === "/items/42" ? "Pass" : "Fail";
+      row.dataset.failed = String(href !== "/items/42");
+      row.append(name, target, status);
+      return row;
+    });
+    demo.querySelector("ul")!.replaceChildren(...rows);
+    const failed = rows.some(row => row.dataset.failed === "true");
+    demo.querySelector(".result")!.textContent = failed
+      ? "The check caught the edit. Search and partner cards would send readers to article 0."
+      : "All three lists open article 42. The test now protects this rule, so SD2 removes the DES-002 record.";
+    toggle.textContent = broken ? "Restore compact links" : "Break compact links";
+  }
+
+  document.querySelector('[aria-controls="decision-demo"]')!.addEventListener("click", () => {
+    broken = false;
+    showResult();
+    demo.showModal();
+  });
+  toggle.addEventListener("click", () => {
+    broken = !broken;
+    showResult();
+  });
+</script>
+
+<style>
+  button {
+    padding: 0;
+    min-height: 2.75rem;
+    background: none;
+    border: none;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .example {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--ink-soft);
+    font: 500 .85rem var(--font-sans);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+    text-decoration-color: var(--muted);
+  }
+
+  .example:hover { color: var(--white); }
+  .example span { color: var(--orange); }
+  dialog {
+    width: min(30rem, 100% - 1.5rem);
+    padding: clamp(1.25rem, 5vw, 2rem);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+    font: 400 .95rem/1.55 var(--font-sans);
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 75%); }
+  form { position: absolute; right: .5rem; top: .5rem; }
+  form button { width: 2.75rem; font-size: 1.45rem; }
+  h2 { margin: 1rem 0; font: 400 clamp(1.55rem, 5vw, 2rem)/1.15 var(--font-serif); }
+  .eyebrow { margin: 0; color: var(--muted); font: .8rem var(--font-mono); }
+  ul { list-style: none; margin: 1.25rem 0; padding: 0; border-top: 1px solid var(--line); }
+  ul :global(li) {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: .4rem;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--line);
+    text-transform: capitalize;
+  }
+  ul :global(code) { text-transform: none; font-size: .88rem; }
+  ul :global(strong) { color: #7ed7ad; }
+  ul :global([data-failed="true"] strong) { color: var(--vinaceous-cinnamon); }
+  .result { min-height: 3lh; }
+  .toggle { width: 100%; background: var(--ink); color: var(--black); font: 700 1rem var(--font-serif); }
+  .toggle:hover { background: var(--ink-soft); }
+  button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+</style>

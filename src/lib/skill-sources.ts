@@ -7,7 +7,12 @@ export const skillSources = {
   grillWithDocs: {
     label: "Matt Pocock’s Grill With Docs",
     url: "https://github.com/mattpocock/skills/blob/main/docs/engineering/grill-with-docs.md",
-    explanation: "It writes settled vocabulary and decisions into the repository. Here, a confirmed product promise from an ordinary conversation becomes one searchable Markdown record."
+    explanation: "It writes settled vocabulary and decisions into the repository. Here, a confirmed promise stays in a searchable record only while coverage is incomplete."
+  },
+  correct: {
+    label: "Lauren Tan’s Correct",
+    url: "https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md",
+    explanation: "Prevent recurring mistakes in code where possible. Otherwise make a project check reject the mistake and prove it with a failing example. Save written rules for the gaps."
   },
   potetoMode: {
     label: "Lauren Tan’s poteto-mode",

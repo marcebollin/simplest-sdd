@@ -21,7 +21,7 @@ type Annotation = {
 
 const contractAnnotations: Record<string, Annotation> = {
   "The Workflow Contract": {
-    explanation: "Installation and migration share one contract. It defines a small local skill and decision records written for the agent, listed under Business and Design.",
+    explanation: "Installation and migration share one contract. The skill looks for ways to enforce decisions and keeps records for remaining gaps.",
     reference: {
       label: "OpenAI: Rethinking skills and prompts for GPT-6 Astra",
       url: "https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra",
@@ -37,23 +37,23 @@ const contractAnnotations: Record<string, Annotation> = {
     reference: skillSources.theoLakebed
   },
   "Library Layout": {
-    explanation: "The entrypoint routes to four workflows. Each decision has one index line and a short record.",
+    explanation: "The entrypoint routes to four workflows. Only decisions with gaps need a record and an index entry.",
   },
   "`SKILL.md`": {
-    explanation: "Opens a known decision by ID or searches the index for matching lines. If the index is inconclusive, it searches for candidate filenames and opens only the records relevant to the request. A settled rule in conversation is recorded in the same turn.",
+    explanation: "The agent uses the affected code and records to protect settled decisions. It asks about unresolved choices that would change the outcome.",
     reference: skillSources.grillWithDocs
   },
   "`workflows/design-lint.md`": {
     explanation: "When a compatible project opts in during installation, update or later in conversation, this procedure configures Outtrue and reports findings grouped by rule.",
   },
   "`workflows/change.md`": {
-    explanation: "The agent looks for a regression an existing check would miss and tests the observable result when it matters. A lasting change also opens the recording procedure.",
+    explanation: "The agent compares what the user could do before and after the change. It uses a screenshot or recording when that makes the result clearer.",
   },
   "`workflows/validation.md`": {
-    explanation: "A review traces which checks would actually run for a risky change. When asked to improve them, the agent verifies that a working case succeeds and a broken one fails for the expected reason.",
+    explanation: "Read-only reviews trace escaped regressions, weakened checks or simplification opportunities. The coverage table shows when a local result still leaves a gap.",
   },
   "`workflows/record.md`": {
-    explanation: "An agreement updates the record for its ID: status, rule and optional why, scope, check and related IDs. Git keeps the history. The agent updates the index and checks the graph.",
+    explanation: "A decision stays in a record only while a gap remains. Once enforcement is proven, the agent removes the record and repairs the links.",
   },
   "Design Lint Adoption": {
     explanation: "The agent checks which UI and lint tools the consuming project uses, then reuses its policy or offers Outtrue. An opt-in triggers setup and a run. Project practice keeps the choice for later sessions.",
@@ -72,7 +72,7 @@ const initAnnotations: Record<string, Annotation> = {
     explanation: "Names the job, pins the schema version, and tells the agent which repository it is changing before any decisions are made.",
   },
   "Rules": {
-    explanation: "Installation preserves project guidance, records confirmed business and design decisions while preserving the scope of the install request.",
+    explanation: "Installation preserves project guidance and respects the scope of the install request.",
   },
   "Inspect The Project And Its Checks": {
     explanation: "The agent finds the checks the team already uses and verifies which commands work in this project.",
@@ -92,22 +92,26 @@ const initAnnotations: Record<string, Annotation> = {
 const updateAnnotations: Record<string, Annotation> = {
   ...contractAnnotations,
   "Start here": {
-    explanation: "The CLI inspects the repository and prints the migration instructions. The coding agent applies them and verifies the converted files.",
+    explanation: "The CLI lists changed templates, graph problems and possible validation files. The agent inspects actual project behavior, migrates decisions and verifies the result.",
   },
   "Rules": {
     explanation: "Defines the scope of an update, including how to recognize a preserved decision file, an older HTML library or a newer schema.",
   },
   "Inspect The Installation": {
-    explanation: "Inventories every decision source and file in the library, checks for existing audience guidance and resolves the design-lint choice. A compliant installation stops here.",
+    explanation: "Inventories every decision source and file in the library, checks for existing audience guidance and resolves the design-lint choice.",
+  },
+  "Audit Every Rule": {
+    explanation: "Every update traces live rules to the implementation, looks for weakened expectations and simplifies redundant guidance. Even an empty library gets a review of the highest-impact paths.",
+    reference: skillSources.correct
   },
   "Replace The Workflow Instructions": {
     explanation: "Keeps local policy and commands while refreshing the guidance on which tests to add.",
   },
   "Convert The Library": {
-    explanation: "Every library, from 0.24 graphs to older HTML pages, converts into the same terse records and one-line index.",
+    explanation: "Older libraries convert directly. Only uncovered rules need a record.",
   },
-  "Rewrite Each Rule As A Record": {
-    explanation: "Each rule keeps its ID and everything an agent needs to apply it. Dates, approval stories and verification logs stay in Git. A partner’s CSV contract belongs in a record, while the choice of CSV writer belongs in code.",
+  "Keep Uncovered Rules": {
+    explanation: "Each remaining rule keeps its ID, the reason for the gap and the context an agent needs to apply it.",
     reference: {
       label: "OpenSpec",
       url: "https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md",
@@ -121,7 +125,7 @@ const updateAnnotations: Record<string, Annotation> = {
     explanation: "The agent deletes HTML, evidence pages and retired workflows once each rule is accounted for. Git keeps clean originals, and uncommitted ones are archived first.",
   },
   "Validate": {
-    explanation: "Checks each source decision against its record and runs the graph check, which rejects HTML and files outside the layout, before the marker advances.",
+    explanation: "The agent accounts for every original rule, checks the graph and reports the evidence or remaining gap for each rule.",
   }
 };
 
@@ -220,7 +224,7 @@ const promptDefinitions = [
   {
     id: "update",
     tabLabel: "Update",
-    summary: "Adds validation guidance, keeps current records in place and converts older libraries. It honors the project’s design-lint choice.",
+    summary: "Compares installed guidance, audits the implementation and migrates rules to proven checks. Reports remaining gaps and preserves local policy.",
     instruction: "Run npx simplest-sdd@latest update and follow the instructions",
     rawUrl: "/update-prompt.txt",
     githubUrl: "https://github.com/marcebollin/simplest-sdd/blob/main/prompts/update.md",
@@ -244,7 +248,7 @@ const currentRelease = schemaVersions.versions.find(
 
 <BaseLayout
   title="How Simplest SDD works"
-  description="Read the instructions that teach an agent to keep business and design decisions, learn project practices and migrate older Simplest SDD libraries."
+  description="Read the instructions that teach an agent to enforce business and design decisions, learn project practices and migrate older Simplest SDD libraries."
   canonicalPath="/how/"
 >
   <SiteHeader current="how" />

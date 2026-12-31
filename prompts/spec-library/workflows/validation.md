@@ -1,43 +1,56 @@
 # Review or improve validation
 
-Start with the requested scope and [Project practice](../SKILL.md#project-practice). A review is read-only. For an improvement, close the highest-impact gaps within the request. Extend existing tools and fixtures first. Start with one representative failure and verify the result through the real entry point. During installation or update, map the existing checks and preserve local policy. Setting up this skill alone does not authorize changing tools, infrastructure or gates.
+Use the requested scope and [Project practice](../SKILL.md#project-practice). A review is read-only. For **review validation**, map the actual checks, identify lost guarantees and report the smallest useful improvements. For **improve validation**, close the most consequential gaps within scope, verify through real entry points and [reconcile decisions](record.md). Follow local policy, including intentional test-free projects.
 
 ## Map the checks
 
-1. Trace a likely failure from the affected user or caller to the code that owns the outcome. Include other consumers, stored state and recovery where relevant. Use decisions, incidents and recent fixes to prioritize consequences and frequency.
-2. Follow the actual entry points through selectors, configuration and results. Distinguish available commands, automatic checks, required gates and advisory reports. Identify what runs locally, before integration and on delivery. Compare documented promises with what would run on a representative change.
-3. For a review, report gaps and their impact. When updating Project practice, keep only reusable routes or link to existing instructions. For each relevant risk, give the narrow check, when to broaden it, prerequisites and an observable pass condition. Mark unverified routes. Preserve intentional test-free projects with a concrete manual check. Keep run logs and case inventories out of the skill.
+Trace a costly failure from the user to the owner, other consumers, stored state and recovery. Identify what actually runs for a representative change, including shared files and deletions. Distinguish available commands, automatic checks, required gates and advisory reports. Follow selectors, exclusions, severity, caches and failure propagation through delivery. An empty selection, setup error or skipped job proves nothing.
+
+During setup, keep the few risks that matter most in Project practice. For each, link or give the narrow check, prerequisites, pass condition and when to broaden it. Use a reproducible manual check where appropriate. Flag unverified routes. Keep logs and case lists out of the skill.
+
+## Review recent regressions
+
+Use relevant, available reports, reverts, fixes and history. State the range reviewed and missing evidence. Trace each observed impact to its cause and the check that let it through. Look for missing cases, weak expectations, skipped consumers or stale results. Group repeats by cause. Rank by harm, recurrence and difficulty of recovery. Suggest the smallest prevention and how to replay the failure. Distinguish confirmed regressions from intentional changes. Avoid inferring a new product rule from an incident.
+
+## Review simplification opportunities
+
+Compare the original intent with current callers and evidence. Look for obsolete exceptions, duplicate owners, unnecessary layers and instructions that repeat code, tools or other guidance. For each credible removal or consolidation, name the source, what could break, the simpler alternative and a comparison that would prove it safe. Prioritize real savings. Respect local policy and judgment calls. Leave uncertain cases alone.
+
+## Protect the expectation
+
+Compare changed checks with the prior promise and an independent example. Look for removed assertions, regenerated snapshots, relaxed schemas or tolerances, disabled rules, skips and narrower CI selection. Replay a previously rejected input against the new route. If it now passes, identify the lost guarantee. Allow an intentional change only for a settled new outcome, and verify unaffected cases. Otherwise preserve the expectation and flag the gap. For a fix, use the regression review to identify why it escaped and prevent recurrence within scope. A changed test alone cannot redefine correctness.
+
+## Enforce a decision
+
+Identify the violation, valid cases, exceptions and affected consumers. Prefer a shared boundary, type or schema that makes the mistake impossible. Otherwise reuse or extend the cheapest effective lint rule or behavioral test. Connect it to the normal command and existing CI job. Weigh cost, maintenance and false positives.
+
+Prove a valid example succeeds and a realistic violation fails for the intended reason through that route, in isolation. Restore inputs. Verify exceptions, scope and the check itself. Reuse equivalent proof. Apply this table to the whole promise. “Impossible” means no path can violate the rule even without running a check. Types that depend on a compiler gate need proof through that gate. Local proof requires an effective standard check. Count CI as enforcing only when the relevant changes select it and failures block integration. Never claim a remote run from configuration.
+
+| Coverage | CI blocks | CI skips or ignores | CI unknown | No CI |
+| --- | --- | --- | --- | --- |
+| Violation impossible by construction | Remove | Remove | Remove | Remove |
+| Proven local check | Remove | Keep | Keep | Remove |
+| Partial, pending, manual or unverified | Keep | Keep | Keep | Keep |
+
+Keep or remove refers to the written record. Keep only the gap. Remove redundant prose after preserving intent. For weak or missing coverage, suggest the smallest improvement, where it belongs, what would run and how to prove it. Add tools or change delivery policy only when authorized.
 
 ## Choose evidence
 
-Use the cheapest layer that can expose the failure. Add another layer only for a different risk. Adapt the relevant examples to the project.
+Choose the cheapest layer that exposes the failure. Add another only for a different risk.
 
-| Risk | Useful evidence |
+| Risk | Evidence |
 | --- | --- |
-| Repeated structural mistake | Type, schema or lint check with a valid and a rejected example |
-| Wrong rule or state transition | Small input and expected output, including the boundary that changes the result |
-| Data loss, races or retries | Real storage in isolation. Control the order of competing operations and inspect the final state after they settle |
-| Different consumers disagree | Write through one interface, read through another. Check the reverse operation or recovery |
-| UI or packaging | Exercise the actual interaction or start the delivered artifact with representative prior state. Capture what the user sees |
-| Slow or costly operation | Bound work such as requests, bytes or rows. For noisy timing, repeat the same workload on comparable revisions and measure variation before setting a limit |
-| External or variable behavior | Replay sanitized fixtures locally. Evaluate live behavior separately with controls, repeated samples and a stable rubric within authorized cost and data limits |
-
-## Build the missing check
-
-If the project has no checks, start with a reproducible input, action and expected outcome for its most consequential path. Use a manual procedure when appropriate. When automation is requested, expose one repeatable command using the project's tools. Make failures show the expected and observed results, location and how to reproduce them. Keep fixtures small, control time and randomness where they matter, and clean up state even on failure.
-
-Connect the check to the point where it should catch the mistake. For example, changing a shared export setting should exercise the consumers that depend on column order. Try reversing two columns and confirm that the normal command selects the consumer and rejects the result. Restore the input and check that it passes. Keep expensive or variable checks separate from rapid feedback. Respect the project's policy on what blocks delivery.
+| Structure, rules or state transitions | Allowed and rejected examples including the boundary |
+| Loss, races or retries | Isolated real storage, controlled ordering and final state after recovery |
+| Consumers disagree | Write through one interface and read through another |
+| UI or packaging | Exercise the delivered artifact with realistic prior state and observe the interaction |
+| Performance | Bound work or compare repeated equivalent workloads and variation |
+| Variable services or models | Replay sanitized inputs at the external boundary. Separate live trials with controls, repeated samples and a stable rubric within data and cost limits |
 
 ## Prove a change
 
-Use the same input, expectation and environment on the baseline and candidate when feasible. Isolate state and preserve local edits. A fix is demonstrated when the intended failure occurs on the baseline and the candidate satisfies the expectation. A setup error, a missing case or two passing runs leave that comparison inconclusive. If the baseline is unavailable, report what the candidate shows and what remains unknown.
+Use the same input, expectation and environment on the baseline and candidate. Preserve local edits and clean up isolated state even on failure. A fix needs the original failure followed by the expected result. Report unavailable baselines, inconclusive comparisons, skips and remaining risks. Show what changed for the user and how to reproduce it.
 
-Keep a permanent check when a material regression would otherwise escape and project policy allows it. Prefer an existing case or fixture. Before pruning a duplicate, show that the retained check catches a plausible fault. Wait for an event or control the clock. Investigate flakes instead of retrying until green.
+Start missing coverage with one input, action and expected outcome. Keep a permanent check when a material regression would escape. Make failures show expected and actual results. Control time and randomness. Investigate flakes. Before pruning duplicates, demonstrate the surviving check catches a plausible fault.
 
-## Verify the system
-
-Exercise a passing example and a deliberate failure in isolation. Confirm the intended case ran and its failure reached the caller. Check that a missing prerequisite, empty selection or cancelled job cannot masquerade as success. Report skips separately.
-
-Where speed matters, measure the slow step first. Select affected consumers for quick feedback, broaden on uncertain dependencies and retain the project's required full checks. Test changes to shared files, configuration and deletions. Cache only equivalent inputs and scope. Compare cached and uncached runs after changing an input. A narrower result cannot satisfy a broader requirement.
-
-Report the behavior observed, checks run or reused, failures, omissions and remaining risks. Flag unverified assumptions. Distinguish a verified local result from a release outcome. When a bug escapes, look for a missing case, weak expectation, skipped route or stale result. Use those findings and time to feedback to prioritize the next improvement.
+Measure slow steps before optimizing. Broaden selection on uncertain dependencies and keep required full checks. Compare cached and uncached runs after changing inputs or configuration. A narrower result cannot satisfy broader scope.

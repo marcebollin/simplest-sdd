@@ -173,6 +173,20 @@ export function checkGraph(project) {
   checkLinks(guide, entryLinks);
   for (const [file, document] of documents) checkLinks(file, document.links);
 
+  // An older graph may be internally consistent while omitting the new
+  // reviews. Check their routes before an update can advance its marker.
+  const validation = path.join(library, "workflows/validation.md");
+  for (const [from, section] of [
+    [skill, "review-recent-regressions"],
+    [skill, "review-simplification-opportunities"],
+    [path.join(library, "workflows/change.md"), "protect-the-expectation"]
+  ]) {
+    const links = documents.get(from)?.links;
+    if (links && !links.some(link => link.target === validation && link.fragment === section)) {
+      errors.push(`${local(from)}: missing route to validation.md#${section}`);
+    }
+  }
+
   // Whole-procedure links are calls. A section link just consults guidance.
   const procedures = new Set([skill, ...workflows]);
   const visited = new Set();
@@ -217,6 +231,9 @@ export function checkGraph(project) {
     }
     if (!statuses.has(record[2])) {
       errors.push(`${local(file)}: status must be approved or active, not ${record[2]}`);
+    }
+    if (!/^- Gap:[ \t]+\S/m.test(prose)) {
+      errors.push(`${local(file)}: add "- Gap: " explaining what validation misses, or remove the record after proving full enforcement`);
     }
     const id = record[1].trim().toLowerCase();
     if (owners.has(id)) errors.push(`Duplicate ID ${record[1].trim()}: ${local(owners.get(id))} and ${local(file)}`);

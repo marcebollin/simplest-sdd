@@ -1,7 +1,45 @@
 {
-  "currentSchemaVersion": "0.27.0",
-  "migrationBaseline": "0.27.0",
+  "currentSchemaVersion": "0.29.0",
+  "migrationBaseline": "0.29.0",
   "versions": [
+    {
+      "version": "0.29.0",
+      "date": "2026-12-31",
+      "summary": "Audit the implementation behind decisions, protect expectations and retain only guidance that adds value.",
+      "changes": [
+        "Review regressions and simplification on request. Capture high-impact failure modes and preserve design intent that requires judgment.",
+        "Compare installed workflows and check the graph on update. Reconcile existing enforcement with the actual validation route, even on repeat updates."
+      ],
+      "migrations": [
+        {
+          "from": "0.28.0 and all earlier or unversioned installations",
+          "steps": [
+            "Apply this self-contained baseline directly. Inventory live sources from both installations and protect originals. Audit implementation, checks, CI and instructions before conversion.",
+            "Convert flat, HTML and Markdown decisions to approved or active gap records. Keep IDs, scope, exceptions and intent. Remove redundant rules only with full proof.",
+            "Merge local practices, refresh the skill, workflows and pins, repair links and verify the migration before advancing the marker. Report each rule and any unresolved risks."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.28.0",
+      "date": "2026-12-31",
+      "summary": "Enforce decisions through existing code and validation. Keep written rules only for gaps.",
+      "changes": [
+        "Prefer project boundaries, types, lint and behavioral checks that reject violations. Suggest improvements for weak or missing checks.",
+        "Check requires every remaining decision record to explain its enforcement gap."
+      ],
+      "migrations": [
+        {
+          "from": "0.27.0 and all earlier or unversioned installations",
+          "steps": [
+            "Apply this self-contained baseline directly. Audit every live rule before conversion. Verify existing checks and extend the project's validation where efficient and allowed. Remove redundant records only after proving full coverage. Report each outcome.",
+            "Convert uncovered constraints from records, flat indexes, HTML and Markdown to approved or active records with a Gap line under the original IDs. Preserve scope, exceptions, reasons, links and local policies. Follow recovery rules before replacing or deleting originals.",
+            "Refresh all workflow routes, validation guidance and CLI pins. Keep audience guidance, design-lint choices and project testing policy. Check the graph and reconcile the inventory before advancing the marker."
+          ]
+        }
+      ]
+    },
     {
       "version": "0.27.0",
       "date": "2026-12-15",

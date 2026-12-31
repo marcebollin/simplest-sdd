@@ -1,28 +1,34 @@
 # Reading lists
 
-An illustrative library for a reading-list app whose library, search and partner views share one `ItemCard`. The [index](DECISIONS.md) lists [LST-001](records/LST-001.md) under Business and [DES-001](records/DES-001.md) under Design. Nobody needs to read these files. People ask the agent, and the agent reads them.
+In this example, the library, search and partner views share an `ItemCard`. The [index](DECISIONS.md) lists only the remaining gaps. Try the [working example](reading-list/cards.mjs) without installing dependencies.
+
+```sh
+cd examples/reading-list
+npm test
+node ci.mjs cards.mjs
+```
+
+The first command after changing directories tests all three destinations. The second simulates the integration job for a shared card edit. In a scratch copy, point compact links at `/items/0`. Both commands should fail. If you also remove `cards.mjs` from the list in `ci.mjs`, the simulated job succeeds without running the check. That leaves a gap even though the local test still catches the problem.
+
+## What the update reports
+
+| Source and rule | Outcome | Check and evidence | Remaining gap or suggestion |
+| --- | --- | --- | --- |
+| DES-002 · both sizes open the same item | Migrated, record removed | Verified `verify.mjs` via `npm test` and the simulated CI entry point. A broken compact link failed locally and the restored link passed. | None |
+| [DES-001](records/DES-001.md) · lists use the shared card | Partially covered, retained | The link test checks destinations. A substitute with the right link could pass. | Suggest a component boundary check. Until then, inspect all three lists. |
+| [LST-001](records/LST-001.md) · hide unknown durations | Approved, retained | The next feed's missing-duration fixture is pending. | Extend the label test when the schema lands. |
+| Project practice · test both sizes on card edits | Already enforced, reminder removed | The CI selector includes shared card edits and runs both size cases. | None |
+
+The agent repairs links to DES-002, including references from other records. If all remaining rules later move into checks, the library needs no decision index.
 
 ## Requests
 
 | Request | What the agent does |
 | --- | --- |
-| “In compact search results, clicking the title no longer opens the item. Fix it.” | Finds DES-001 in the index, inspects `ItemCard` and its three callers, compares the same click on the original and fixed code and extends the existing card test if the regression would otherwise escape. The fix restores the recorded rule, so it cites DES-001 and leaves the records unchanged. |
-| “Review validation for the shared card.” | Checks whether a shared component edit actually runs the tests for both sizes. Reports gaps without editing the project. |
-| “Improve validation for the shared card.” | Corrects a missed dependency in the existing selection rule if authorized. Verifies that a broken compact link fails the selected check and the working link opens the right item. |
-| “Do videos get a reading-time estimate?” | Answers from LST-001: no. Videos show their known runtime, and the label is left out when the runtime is unknown. Cites the ID and makes no edits. |
-| “From now on, prefix every video runtime with ‘Runtime: ’.” | Amends LST-001 in place and runs `npx simplest-sdd check`. Implementation waits for a separate request. |
-| “Bring the compact card to a LinkedIn preview.” | Opens both records. Asks only the open question: may a LinkedIn preview expose the time label? Records the answer under Business and adds LinkedIn to DES-001's Scope. |
-| “Going forward, check both card sizes whenever a card changes.” | Adds one line under Project practice in `SKILL.md`. The decisions stay unchanged. |
-| “Let's brainstorm an extra-small card.” | Explores the idea in the conversation. A suggestion is not a decision, so nothing is recorded. |
-
-## How an older library becomes this one
-
-| Earlier source | Result |
-| --- | --- |
-| A record with approval dates, a shipping story and a verification log | The same ID with the rule, scope, reason and check. Git keeps the story. |
-| A topic map routing to several records | One index line per record under Business or Design. The map is deleted. |
-| `<a id>` bookmark anchors and a `<details>` list of earlier bookmarks | Removed. Links point straight to `records/<ID>.md`. |
-| A flat `DECISIONS.md` with area and ID headings | One record per ID. The file becomes the index. |
-| HTML area pages, feature specs and plans | Their lasting rules become records, and the HTML is deleted. |
-| A `superseded` record and its successor | Only the successor remains. |
-| A suggestion to add a progress badge | Listed in the migration report, not in the library. |
+| “In compact search results, clicking the title no longer opens the item. Fix it.” | Inspects the shared component and search renderer. Reproduces the issue, fixes it and verifies both sizes. Reuses the existing test if it catches the regression. |
+| “Review validation for the shared card.” | Checks whether shared edits run the tests and whether all views use the shared component. Reports gaps without editing. |
+| “Improve validation for the shared card.” | Restores a missing CI path if authorized. A destination check still leaves the shared-component rule open. |
+| “Review recent regressions.” | Traces a misdirected link to its fix and checks whether the original mistake would escape today. |
+| “Review simplification opportunities.” | Compares any duplicate renderer with the shared card and describes how to verify a consolidation. |
+| “Why hide an unknown duration?” | Cites LST-001 and distinguishes the pending agreement from shipped behavior. |
+| “Let's brainstorm an extra-small card.” | Explores the idea without changing project checks or records. |

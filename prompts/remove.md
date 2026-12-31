@@ -30,7 +30,7 @@ Remove `.claude/skills/spec-library` when it is the simplest-sdd compatibility s
 
 ## Deactivate The Skill Without Losing User Data
 
-- Before removing the generated resolver and workflow files, carry any project-owned instructions they contain into the project's guidance outside skill discovery and repair links to that guidance. Preserve customized references. Keep the consumer's linter, dependencies, configuration and rules in place.
+- Before removing the generated resolver and workflow files, carry any project-owned instructions they contain into the project's guidance outside skill discovery and repair links to that guidance. Preserve customized references. Preserve project enforcement after deactivation, including types, lint rules, dependencies, tests, validation scripts and CI configuration added during migration.
 - Preserve `DECISIONS.md`, both its Business and Design sections, all records, topic maps, linked checks, design assets and project evidence, any older HTML or Markdown project records, and the remaining recovery files under `.agents/archive/simplest-sdd/`.
 - Remove unmodified generated templates. Preserve customized ones.
 - Remove the skill directory only when it is left empty. When decisions remain, leave them in place and tell the user the workflow is deactivated and the documents are preserved.

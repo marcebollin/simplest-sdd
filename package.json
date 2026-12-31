@@ -1,7 +1,7 @@
 {
   "name": "simplest-sdd",
-  "version": "0.27.0",
-  "description": "A compact library of business and design-system decisions for coding agents: locate what a change touches, reuse before building, and ask only what matters.",
+  "version": "0.29.0",
+  "description": "Help coding agents enforce business and design decisions with project checks and record only the remaining gaps.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/marcebollin/simplest-sdd.git"
@@ -30,7 +30,8 @@
     "preview": "astro preview --port 3010",
     "deploy": "pnpm run build && wrangler deploy && pnpm run verify:deployment",
     "verify:deployment": "node scripts/verify-deployment.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "eval": "node eval/run.mjs"
   },
   "keywords": [
     "agents",
